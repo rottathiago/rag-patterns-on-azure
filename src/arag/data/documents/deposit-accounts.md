@@ -71,17 +71,19 @@ A **monthly maintenance fee of $15.00** applies if the daily collected balance f
 
 **Minimum Opening Deposit:** $1,000.00 for all terms.
 
-Certificates of Deposit are fixed-rate, fixed-term time-deposit instruments. The rate in effect at the time of account opening is guaranteed for the full term. Interest accrues daily and may be credited monthly to a designated Northwind deposit account, paid at maturity, or compounded within the CD. The current APY schedule, effective April 1, 2026, is as follows:
+Certificates of Deposit are fixed-rate, fixed-term time-deposit instruments. The rate in effect at the time of account opening is guaranteed for the full term. Interest accrues daily and may be credited monthly to a designated Northwind deposit account, paid at maturity, or compounded within the CD.
 
-| Product Code | Term | APY (Effective 2026-04-01) |
+The illustrative APY schedule below is reproduced for context only. It reflects rates **effective 2025-07-01** and is **not authoritative**. CD APYs are repriced quarterly. Any quote issued to a customer, and any comparison between terms, must use the current rate published in the Northwind rate schedule (product-code lookup) rather than the values reproduced here.
+
+| Product Code | Term | APY (Effective 2025-07-01, historical) |
 |---|---|---|
-| CD-06 | 6 months | 4.75% |
-| CD-12 | 12 months | 4.60% |
-| CD-24 | 24 months | 4.40% |
-| CD-36 | 36 months | 4.25% |
-| CD-60 | 60 months | 4.15% |
+| CD-06 | 6 months | 5.25% |
+| CD-12 | 12 months | 5.10% |
+| CD-24 | 24 months | 4.85% |
+| CD-36 | 36 months | 4.75% |
+| CD-60 | 60 months | 4.60% |
 
-**Note on Yield Curve:** Northwind Financial's current CD rates reflect an inverted short-term yield environment. The 12-month CD offers a higher APY than the 60-month CD. Customers seeking maximum total return over a five-year horizon should model both the guaranteed 12-month rate with the uncertainty of renewal rates versus the locked-in 60-month rate.
+**Note on Yield Curve:** Northwind Financial's CD rates have periodically reflected an inverted short-term yield environment, in which shorter terms carry a higher APY than longer terms. Whether the curve is currently inverted must be determined from the live rate schedule, not from the historical figures above. Customers modelling a five-year horizon should weigh the guaranteed shorter-term rate against renewal risk versus a locked-in longer-term rate.
 
 ### 6.1 Maturity and Renewal
 
