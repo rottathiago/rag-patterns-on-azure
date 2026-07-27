@@ -21,6 +21,7 @@ The goal is not to convince you that agents are best. It is to give you the judg
 - [The six teaching questions](#the-six-teaching-questions)
 - [Repository layout](#repository-layout)
 - [Production notes](#production-notes)
+- [Documentation](#documentation)
 - [Further reading](#further-reading)
 
 ---
@@ -40,6 +41,8 @@ Three steps:
 | **Generate** | The model answers using those chunks | Hallucination when retrieval returned junk |
 
 Note the middle row. A state-of-the-art model with bad retrieval gives bad answers, and no amount of prompt engineering fixes a passage that was never retrieved. **Retrieval is the engineering problem.** Everything in this repo is about that step.
+
+New to any of these terms? **[docs/01-concepts.md](docs/01-concepts.md)** builds them up from zero: chunking, embeddings, top-k, and what "grounded" actually means.
 
 ---
 
@@ -182,6 +185,8 @@ flowchart TD
 | **Severity** | High — silent and plausible | Moderate — visible and fixable |
 
 Under-engineering fails quietly, which is why it is the more dangerous error. But over-engineering is real, and "we used an agent" is not a defence when a keyword search would have done.
+
+The same decision in prose, with the tradeoffs spelled out per pattern: **[docs/04-choosing-a-pattern.md](docs/04-choosing-a-pattern.md)**.
 
 ---
 
@@ -343,7 +348,7 @@ uv run arag questions   # see all six with full explanations
 └── tests/                        pytest — no Azure calls required
 ```
 
-**Reading order if you are new to this:** `docs/01-concepts.md` → `src/arag/patterns/naive.py` → `src/arag/retrieval/vector.py` → `src/arag/retrieval/hybrid.py` → `src/arag/agent.py` → `src/arag/tools/definitions.py`.
+**Reading order if you are new to this:** [`docs/01-concepts.md`](docs/01-concepts.md) → `src/arag/patterns/naive.py` → `src/arag/retrieval/vector.py` → `src/arag/retrieval/hybrid.py` → `src/arag/agent.py` → `src/arag/tools/definitions.py`.
 
 Every module is written to be read top-to-bottom, with the *why* in the comments rather than the *what*.
 
@@ -372,9 +377,24 @@ Full checklist, including what this repo deliberately leaves out: **[docs/06-pro
 
 ---
 
+## Documentation
+
+The `docs/` folder carries the long-form material that would drown this README. Roughly in reading order:
+
+| Doc | Read it when you want to |
+| --- | --- |
+| **[01-concepts.md](docs/01-concepts.md)** | Understand RAG from zero — chunks, embeddings, top-k, grounding |
+| **[02-reference-architecture.md](docs/02-reference-architecture.md)** | See the components and how they wire up, on Azure and locally |
+| **[03-sequence-diagrams.md](docs/03-sequence-diagrams.md)** | Trace how each pattern executes, call by call |
+| **[04-choosing-a-pattern.md](docs/04-choosing-a-pattern.md)** | Pick a pattern with the tradeoffs argued in prose |
+| **[05-azure-setup.md](docs/05-azure-setup.md)** | Provision Azure OpenAI, RBAC and pgvector |
+| **[06-production-checklist.md](docs/06-production-checklist.md)** | Harden this before shipping it |
+| **[07-agentic-rag-deep-dive.md](docs/07-agentic-rag-deep-dive.md)** | Go deeper on ReAct, tool schemas, failure modes, DIY vs managed |
+
+---
+
 ## Further reading
 
-- [docs/07-agentic-rag-deep-dive.md](docs/07-agentic-rag-deep-dive.md) — ReAct anatomy, tool-schema design, agent failure modes, and when to use Azure AI Search's managed agentic retrieval instead of rolling your own
 - [Azure OpenAI documentation](https://learn.microsoft.com/azure/ai-foundry/openai/)
 - [pgvector](https://github.com/pgvector/pgvector)
 - [Azure AI Search agentic retrieval](https://learn.microsoft.com/azure/search/agentic-retrieval-overview)
