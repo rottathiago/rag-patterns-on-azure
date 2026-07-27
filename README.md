@@ -13,7 +13,7 @@ The goal is not to convince you that agents are best. It is to give you the judg
 ## Table of contents
 
 - [What RAG actually is](#what-rag-actually-is)
-- [Why naive RAG fails in production](#why-naive-rag-fails-in-production)
+- [Why compare multiple RAG patterns](#why-compare-multiple-rag-patterns)
 - [The four patterns](#the-four-patterns)
 - [Which one should you use?](#which-one-should-you-use)
 - [Reference architecture](#reference-architecture)
@@ -47,41 +47,43 @@ New to any of these terms? **[docs/01-concepts.md](docs/01-concepts.md)** builds
 
 ---
 
-## Why naive RAG fails in production
+## Why compare multiple RAG patterns
 
-Naive RAG — embed the question, take the top 5 nearest chunks, stuff them in the prompt, works beautifully in a demo and then fails in five predictable ways.
+Naive RAG — embed the question, take the top 5 nearest chunks, stuff them in the prompt — is often good enough. On many of the questions in this repo it produces a correct, grounded answer. The interesting engineering question is not *"does naive RAG work?"* but *"on **which** questions does a simpler pattern hold up, and on which does a more sophisticated one earn its complexity?"*
 
-### 1. Embeddings find *similar*, not *relevant*
+That is what the six teaching questions and `arag compare` are for: to surface, on your own corpus, the scenarios where the choice of retrieval strategy actually changes the outcome. Below are five scenarios that tend to separate the patterns. None of them are guaranteed failures for naive RAG. All of them are worth comparing before you commit to a production design.
 
-Vector search compares meaning. That is a superpower for paraphrase and a liability for precision. "Accounts **without** a monthly fee" and "accounts **with** a monthly fee" embed almost identically. Negation, comparison, and quantity are largely invisible to a similarity score.
+### 1. Semantic similarity is not always precision
 
-### 2. Exact identifiers embed terribly
+Vector search compares meaning. That is a superpower for paraphrase and a liability for precision. "Accounts **without** a monthly fee" and "accounts **with** a monthly fee" embed almost identically. Negation, comparison, and quantity are often invisible to a similarity score, so patterns that add lexical or structured signals can pull ahead on this class of question.
 
-Ask about product code `PLAT-RW-24`. To an embedding model that string is meaningless noise, it never learned it as a concept, so the vector points nowhere useful. Meanwhile a keyword index finds it instantly and exactly.
+### 2. Exact identifiers are hard on embeddings
 
-Every enterprise corpus is full of these: SKUs, error codes, ticket numbers, regulation names, internal acronyms. **This alone is why "just use a vector database" is incomplete advice.**
+Ask about product code `PLAT-RW-24`. To an embedding model that string is largely meaningless noise, it never learned it as a concept, so the vector points nowhere particularly useful. Meanwhile a keyword index finds it instantly and exactly.
 
-### 3. It cannot do more than one thing
+Every enterprise corpus is full of these: SKUs, error codes, ticket numbers, regulation names, internal acronyms. **This alone is why "just use a vector database" is incomplete advice** — and why hybrid retrieval is worth comparing against pure vector on any corpus that contains identifiers.
 
-"Compare the 12-month and 60-month CD, then compute the interest on $25,000" needs two lookups, a comparison, and arithmetic. A fixed pipeline gets exactly one retrieval and no arithmetic. It cannot answer, and worse, it will produce something that *looks* like an answer.
+### 3. Multi-step questions need more than one retrieval
+
+"Compare the 12-month and 60-month CD, then compute the interest on $25,000" needs two lookups, a comparison, and arithmetic. A fixed pipeline gets exactly one retrieval and no arithmetic. It can still stitch together a plausible-looking answer, but this is exactly the shape of question where an agentic pattern that can call tools iteratively tends to earn its extra LLM calls.
 
 ### 4. Not everything belongs in a vector database
 
 | Your data | The right tool | What happens if you embed it |
 | --- | --- | --- |
 | Prose, policies, docs | Vector search | ✅ correct |
-| Rates, prices, inventory | SQL | Model quotes a stale row from last year |
-| Exact codes and IDs | Keyword / BM25 | Missed entirely |
+| Rates, prices, inventory | SQL | Model may quote a stale row from last year |
+| Exact codes and IDs | Keyword / BM25 | Easily missed |
 | Entity relationships | Graph traversal | Multi-hop links lost |
 | Anything computed | A calculator | Confident, wrong arithmetic |
 
-Embedding a rates table and hoping is one of the most common, and most damaging, mistakes in production RAG, because the failure is silent and plausible.
+Embedding a rates table and hoping is one of the most common, and most damaging, mistakes in production RAG, because when it goes wrong the failure is silent and plausible. Comparing patterns that can route to the right tool — vs. a pattern that only knows vector search — is the fastest way to see this on your own data.
 
-### 5. It always returns something
+### 5. Vector search always returns something
 
-This is the dangerous one. Vector search **always** returns its top-k, relevance be damned. Ask about a topic your corpus has never heard of and you get the five least-irrelevant passages, which a helpful model then weaves into a fluent, confident, completely invented answer.
+This is the one that matters most in regulated settings. Vector search **always** returns its top-k, relevance be damned. Ask about a topic your corpus has never heard of and you get the five least-irrelevant passages, which a helpful model can then weave into a fluent, confident answer with no basis in the sources.
 
-In a bank, that is a compliance incident. `Q6` in this repo exists entirely to demonstrate it.
+In a bank, that is a compliance incident waiting to happen. `Q6` in this repo exists entirely to let you compare, side-by-side, how each pattern handles a question its corpus cannot actually answer.
 
 ---
 
@@ -278,7 +280,7 @@ uv run arag compare
 
 # One question, one pattern — watch the agent think
 uv run arag ask Q4 --pattern agentic
-uv run arag ask Q4 --pattern naive     # ...and watch naive RAG fail at it
+uv run arag ask Q4 --pattern naive     # ...and see how naive RAG handles the same question
 
 # Score everything, write a report
 uv run arag eval
