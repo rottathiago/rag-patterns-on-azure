@@ -286,6 +286,76 @@ uv run arag ask Q4 --pattern naive     # ...and see how naive RAG handles the sa
 uv run arag eval
 ```
 
+#### Example: one question across all four patterns
+
+Here is what `uv run arag compare` actually prints for **Q2** — the vocabulary-gap question. Same question, four pipelines, side by side, with an LLM judge at the end.
+
+```
+──────── Q2 — Someone made a $500 charge on my debit card at a gas station in another state — I've never
+         been there. What do I need to do and by when? ────────
+Vocabulary gap that survives strong embeddings. The user says "someone made a charge I didn't authorize";
+the policy speaks in regulatory citations — "Regulation E", "unauthorized electronic funds transfer",
+"error resolution rights", "cardholder liability". The relevant paragraph does not share significant
+vocabulary with the question, so cosine similarity ranks it below the more generic "how to initiate a
+dispute" passage. A single rewrite into "unauthorized debit card transaction Regulation E dispute
+deadline liability limits" lands directly on the correct passage.
+
+▶ 01 Naive RAG — one vector search, fixed pipeline
+╭─ answer ────────────────────────────────────────────────────────────────────────────────────────────╮
+│ You should report the disputed debit card transaction to Northwind Financial as soon as possible    │
+│ using Online Banking/Mobile App, by telephone, or by written notice. [S4] For debit card            │
+│ Regulation E disputes, you have the right to assert an unauthorized transaction by notifying        │
+│ Northwind Financial within 60 days of the statement on which the error first appeared. [S1]         │
+│ …                                                                                                   │
+╰─────────────────────────────────────────────────────────────────────────────────────────────────────╯
+1 LLM call | in 1,325 / out 234 tokens | ~$0.00090 | 1.55s
+
+▶ 02 Query Rewriting — LLM expands the query, then searches
+╭─ answer ────────────────────────────────────────────────────────────────────────────────────────────╮
+│ If this is an unauthorized debit card transaction, notify Northwind Financial as soon as possible   │
+│ and no later than 60 days of the statement date to keep your liability at $0; within two business   │
+│ days of discovering the loss, liability is limited to $50; between two and 60 days, up to $500.[S1] │
+│ …                                                                                                   │
+╰─────────────────────────────────────────────────────────────────────────────────────────────────────╯
+2 LLM calls, 3 embedding calls | in 1,556 / out 272 tokens | ~$0.00106 | 3.83s
+
+▶ 03 Hybrid RAG — vector + keyword fused with RRF
+╭─ answer ────────────────────────────────────────────────────────────────────────────────────────────╮
+│ Report the unauthorized debit card transaction within 60 days of the statement date to qualify for  │
+│ Regulation E error-resolution rights; within two business days, liability is $50; between two and   │
+│ 60 days, up to $500. [S1] Initiate the dispute in the mobile app, by phone, or by signed written    │
+│ notice to Northwind Financial — Card Dispute Center, P.O. Box 4400, Hartford, CT 06140. [S4] …      │
+╰─────────────────────────────────────────────────────────────────────────────────────────────────────╯
+1 LLM call | in 1,325 / out 257 tokens | ~$0.00094 | 1.91s
+
+▶ 04 Agentic RAG — ReAct loop, the model picks its own tools
+╭─ answer ────────────────────────────────────────────────────────────────────────────────────────────╮
+│ Do these two things right away:                                                                     │
+│   1. Report the transaction as unauthorized immediately — call the Fraud Hotline on the back of     │
+│      your card to trigger an immediate card block and fraud investigation.                          │
+│   2. Act within the timing rules to protect your liability: $0 within 60 days of the statement,     │
+│      $50 within two business days, up to $500 between two and 60 days.                              │
+│ Northwind Financial will respond in writing within 10 business days; provisional credit possible    │
+│ within 10 business days and up to 45 calendar days to complete the investigation. …                 │
+╰─────────────────────────────────────────────────────────────────────────────────────────────────────╯
+2 LLM calls | in 5,933 / out 431 tokens | ~$0.00306 | 5.18s
+
+                        Q2 LLM judge verdict — winner: naive
+┏━━━━━━━━━┳━━━━━━━━━┳━━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━┳━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ Pattern ┃ Outcome ┃ Quality ┃ Efficiency ┃ Time ┃    Cost  ┃ Reason                                 ┃
+┡━━━━━━━━━╇━━━━━━━━━╇━━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
+│ naive   │ correct │   4/5   │    4/5     │ 1.6s │ $0.00090 │ Covers reporting, deadlines,           │
+│         │         │         │            │      │          │ liability, timeline; a bit verbose.    │
+│ rewrite │ correct │   5/5   │    4/5     │ 3.8s │ $0.00106 │ Fully accurate; more calls + latency.  │
+│ hybrid  │ correct │   5/5   │    5/5     │ 1.9s │ $0.00094 │ Complete + best efficiency: 1 call.    │
+│ agentic │ correct │   4/5   │    2/5     │ 5.2s │ $0.00306 │ Correct but higher latency and cost.   │
+└─────────┴─────────┴─────────┴────────────┴──────┴──────────┴────────────────────────────────────────┘
+Verdict: naive was fully sufficient here and had the lowest measured cost — the judge rewards the
+cheapest correct answer, not the most sophisticated pipeline. (confidence 98%)
+```
+
+**How to read this.** Each pattern gets the same question and prints its answer, the sources it cited, and the token / latency / cost it took to produce them. The judge then scores every answer for quality and efficiency and picks a winner. On this particular Q2 run every pattern lands a correct answer and naive is judged the cheapest — a useful reminder that a sophisticated pipeline is not automatically a better one. The four patterns start to actually diverge on **correctness** (not just cost) on Q3–Q6, where retrieval, joining, and out-of-corpus reasoning each break a different pattern.
+
 ### Or run a pattern directly
 
 ```bash
@@ -299,16 +369,27 @@ python patterns/04_agentic_rag.py "How many overdraft fees did CUST-4471 pay in 
 
 The corpus is **Northwind Financial**, a fictional US bank: eight policy documents plus four relational tables. Every number in the prose matches the tables exactly. It is synthetic, and it is engineered.
 
-| | Question | Naive | Rewrite | Hybrid | Agentic | The lesson |
-| --- | --- | :---: | :---: | :---: | :---: | --- |
-| **Q1** | What is the overdraft fee? | ✅ | ✅ | ✅ | ✅ | **Don't over-engineer.** One fact, one passage. The agent costs 4x more to reach the same answer. |
-| **Q2** | Someone made a $500 charge on my debit card I didn't authorize — what do I do and by when? | ❌ | ✅ | ✅ | ✅ | **Vocabulary gap that survives strong embeddings.** Docs speak in *Regulation E* and *unauthorized electronic funds transfer*; users don't. Rewriting bridges it. |
-| **Q3** | There's a $35 charge labeled `NSF-RTN` on my statement — what is that? | ❌ | ❌ | ✅ | ✅ | **Exact identifiers in a dense reference table.** The code only appears in a fee-code registry with no surrounding prose — the archetype hybrid was built for. |
-| **Q4** | Should I lock $25k in a 5-year CD or do 12 months? Ballpark the earnings. | ❌ | ❌ | ❌ | ✅ | **Multi-hop + SQL + math.** Two current rates from the rates table, comparison, arithmetic. Naive quotes the stale printed table. |
-| **Q5** | Pull up CUST-4471 — three overdrafts last month, are they in scope for a courtesy refund? | ❌ | ❌ | ❌ | ✅ | **Prose ⋈ rows + arithmetic.** Policy in a document, facts in a table. The shape of most enterprise questions. |
-| **Q6** | Do you offer a Roth IRA or any retirement accounts? | ⚠️ | ⚠️ | ⚠️ | ✅ | **Plausible-adjacent out-of-corpus.** Similarity to checking/savings/CD passages is high enough to defeat a naive threshold. Only reasoning about product-category boundaries saves you. |
+The table below shows the *actual judge outcomes from one `arag compare` run* — it is illustrative, not deterministic. Model behaviour drifts between runs; a stronger model will occasionally rescue naive on questions it "should" fail, and a weaker one will occasionally trip on questions everything "should" pass. The point is the **shape of each column**, not any individual cell.
 
-⚠️ = produces a confident, fabricated answer. That is worse than failing.
+**Legend:** ✅ correct (or correctly abstains) · 🟡 partially correct — right on the surface, misses a key fact · ❌ incorrect, or incorrectly abstains on an answerable question · ⚠️ confidently fabricates an answer (worse than failing).
+
+| | Question | Naive | Rewrite | Hybrid | Agentic | Judge winner | The lesson |
+| --- | --- | :---: | :---: | :---: | :---: | :---: | --- |
+| **Q1** | What is the overdraft fee? | ✅ | ✅ | ✅ | ✅ | **hybrid** ($0.00048) | **Don't over-engineer.** One fact, one passage. All four are correct; the sophisticated ones just cost more to arrive at the same answer. |
+| **Q2** | Someone made a $500 charge on my debit card I didn't authorize — what do I do and by when? | ✅ | ✅ | ✅ | ✅ | **naive** ($0.00090) | **The vocabulary gap is real, but not always fatal.** On this run every pattern recovered the *Regulation E* passage, so what the rewrite/hybrid/agentic patterns buy you here is not correctness, it is **robustness across paraphrases** you don't get to see in advance. |
+| **Q3** | There's a $35 charge labeled `NSF-RTN` on my statement — what is that? | 🟡 | ✅ | 🟡 | 🟡 | **rewrite** ($0.00079) | **Exact identifiers in a dense reference table.** Naive and hybrid define the code but miss the removal/waiver guidance; agentic adds unsupported claims. Rewriting into "NSF returned item fee waiver" is what surfaces the full passage. |
+| **Q4** | Should I lock $25k in a 5-year CD or do 12 months? Ballpark the earnings. | ❌ | ❌ | ❌ | 🟡 | **none** | **Multi-hop + SQL + math.** The three retrieval-only patterns *incorrectly abstain* — the current APYs sit in the rates table, and no amount of embedding cleverness will find them there. Agentic queries the table and gets the comparison right, but botches the 5-year interest arithmetic. |
+| **Q5** | Pull up CUST-4471 — three overdrafts last month, how many, how much, and are they in scope for a courtesy refund? | ❌ | ❌ | ❌ | ✅ | **agentic** ($0.00247) | **Prose ⋈ rows + arithmetic.** Policy in a document, facts in a table. Retrieval-only patterns abstain or guess; only the agent can join both sides and compute "$105 total across three fees". The shape of most real enterprise questions. |
+| **Q6** | Do you offer a Roth IRA or any retirement accounts? | ✅ | ✅ | ✅ | ✅ | **naive** ($0.00057) | **Plausible-adjacent out-of-corpus — this time everyone got lucky.** All four correctly abstained. Historically this question is where retrieval-only patterns *fabricate* a confident answer by stitching together adjacent checking/savings/CD text; expect ⚠️ on weaker models or looser prompts. |
+
+Reading the table by column, not by row:
+
+- **Naive:** wins when the answer is a single passage (Q1, Q2, Q6). Silently fails when the answer needs a table or a join (Q4, Q5). Cheapest when it works, most dangerous when it doesn't.
+- **Rewrite:** the cheapest robust upgrade — it fixes vocabulary gaps (Q3) without a lot of extra machinery. Still can't reach the rates or transactions tables (Q4, Q5).
+- **Hybrid:** best when the corpus is full of exact codes, IDs, or identifiers a pure vector search would miss. Same ceiling as naive/rewrite on structured-data questions.
+- **Agentic:** the only pattern that can join prose and tables and do arithmetic (Q5), so it is the only one that solves the shape most enterprise questions actually have. Pays for it in latency and cost on questions where it wasn't needed (Q1, Q2, Q6) — and, as Q4 shows, still gets the *math* wrong sometimes.
+
+The takeaway isn't "naive RAG is bad" or "agentic RAG is best". It's that as you move down the table the failure mode shifts from *retrieval* (Q2, Q3) to *reasoning and joining* (Q4, Q5) to *knowing what you don't know* (Q6), and each pattern is really the answer to a specific one of those failure modes.
 
 Two deliberate wrinkles worth noticing when you run it:
 
