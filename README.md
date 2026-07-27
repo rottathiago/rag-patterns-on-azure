@@ -97,7 +97,7 @@ In patterns 01–03 **you** decide the retrieval strategy, at design time, and e
 
 In pattern 04 **the model** decides, at run time, one step at a time, and can change its mind after seeing a result.
 
-That is the entire distinction. Everything else — the tools, the loop, the guardrails — is plumbing around that one shift in who holds the decision.
+That is the entire distinction. Everything else such as the tools, the loop, the guardrails, is plumbing around that one shift in who holds the decision.
 
 ```
 Naive RAG                          Agentic RAG
