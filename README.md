@@ -45,7 +45,7 @@ Note the middle row. A state-of-the-art model with bad retrieval gives bad answe
 
 ## Why naive RAG fails in production
 
-Naive RAG — embed the question, take the top 5 nearest chunks, stuff them in the prompt — works beautifully in a demo and then fails in five predictable ways.
+Naive RAG — embed the question, take the top 5 nearest chunks, stuff them in the prompt, works beautifully in a demo and then fails in five predictable ways.
 
 ### 1. Embeddings find *similar*, not *relevant*
 
@@ -53,7 +53,7 @@ Vector search compares meaning. That is a superpower for paraphrase and a liabil
 
 ### 2. Exact identifiers embed terribly
 
-Ask about product code `PLAT-RW-24`. To an embedding model that string is meaningless noise — it never learned it as a concept, so the vector points nowhere useful. Meanwhile a 40-year-old keyword index finds it instantly and exactly.
+Ask about product code `PLAT-RW-24`. To an embedding model that string is meaningless noise, it never learned it as a concept, so the vector points nowhere useful. Meanwhile a keyword index finds it instantly and exactly.
 
 Every enterprise corpus is full of these: SKUs, error codes, ticket numbers, regulation names, internal acronyms. **This alone is why "just use a vector database" is incomplete advice.**
 
@@ -71,7 +71,7 @@ Every enterprise corpus is full of these: SKUs, error codes, ticket numbers, reg
 | Entity relationships | Graph traversal | Multi-hop links lost |
 | Anything computed | A calculator | Confident, wrong arithmetic |
 
-Embedding a rates table and hoping is one of the most common — and most damaging — mistakes in production RAG, because the failure is silent and plausible.
+Embedding a rates table and hoping is one of the most common, and most damaging, mistakes in production RAG, because the failure is silent and plausible.
 
 ### 5. It always returns something
 
@@ -384,4 +384,4 @@ Full checklist, including what this repo deliberately leaves out: **[docs/06-pro
 
 ## License
 
-MIT. The Northwind Financial corpus is entirely fictional — every product, rate, policy and transaction is synthetic and bears no relationship to any real institution.
+MIT. The Northwind Financial corpus is entirely fictional, so every product, rate, policy and transaction is synthetic and bears no relationship to any real institution.
