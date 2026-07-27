@@ -257,7 +257,7 @@ For an automated Azure setup, use [`infra/README.md`](infra/README.md). It deplo
 
 For the complete tested workflow—from authentication and deployment preview through custom questions and teardown—follow **[End-to-End Azure Deployment and Testing](docs/08-end-to-end-azure-testing.md)**.
 
-### Five commands
+### Running the project after provisioning
 
 ```bash
 git clone <this repo> && cd rag-patterns-on-azure
