@@ -1,0 +1,86 @@
+[project]
+name = "agentic-retrieval"
+version = "0.1.0"
+description = "Teaching repository: Naive RAG vs Agentic RAG on Azure (Azure OpenAI + PostgreSQL/pgvector)"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    # ── Azure OpenAI ────────────────────────────────────────────────────────
+    # We use the official `openai` SDK against Azure's v1 API surface rather
+    # than a separate Azure-specific package. See docs/05-azure-setup.md.
+    "openai>=1.99",
+    # DefaultAzureCredential: works with `az login` locally and with managed
+    # identity in Azure, with zero code change. No API keys anywhere.
+    "azure-identity>=1.19",
+
+    # ── PostgreSQL + pgvector ───────────────────────────────────────────────
+    "psycopg[binary,pool]>=3.2",
+    "pgvector>=0.3.6",
+
+    # ── Config / CLI / output ───────────────────────────────────────────────
+    "pydantic>=2.9",
+    "pydantic-settings>=2.6",
+    "typer>=0.15",
+    "rich>=13.9",
+    "python-dotenv>=1.0",
+    "pyyaml>=6.0",
+
+    # ── Chunking ────────────────────────────────────────────────────────────
+    # tiktoken lets us chunk by *tokens* (what the model actually counts)
+    # instead of characters. See src/arag/ingest.py.
+    "tiktoken>=0.8",
+
+    # ── Observability ───────────────────────────────────────────────────────
+    "opentelemetry-api>=1.29",
+    "opentelemetry-sdk>=1.29",
+]
+
+[project.optional-dependencies]
+# Passwordless (Entra ID) connections to Azure Database for PostgreSQL.
+# Not needed for the local Docker path.
+azure-db = ["azure-postgresql-auth[psycopg3]>=1.0.2"]
+
+# Ships Application Insights export. Optional: without it we fall back to a
+# console span exporter so tracing is still visible while learning.
+monitor = ["azure-monitor-opentelemetry>=1.8"]
+
+# The managed-service comparison module (patterns/05_ai_search_agentic.py).
+search = ["azure-search-documents>=12.0.0"]
+
+# The evaluation harness (eval/).
+eval = ["azure-ai-evaluation>=1.18"]
+
+dev = [
+    "pytest>=8.3",
+    "pytest-cov>=6.0",
+    "ruff>=0.8",
+    "jupyter>=1.1",
+    "nbformat>=5.10",
+    "pandas>=2.2",
+]
+
+[project.scripts]
+arag = "arag.cli:app"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/arag"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "N"]
+ignore = [
+    "E501",  # long lines are fine: this repo is heavy on explanatory comments
+    "B008",  # typer uses function calls in argument defaults by design
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-q"

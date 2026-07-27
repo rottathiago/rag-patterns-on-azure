@@ -1,0 +1,495 @@
+{
+  "products": [
+    {
+      "product_code": "CHK-EV",
+      "name": "Everyday Checking",
+      "category": "checking",
+      "description": "No-frills demand-deposit account with debit card, online banking, and a waivable monthly maintenance fee.",
+      "annual_fee": null,
+      "min_opening_deposit": 25.00,
+      "min_balance": null,
+      "term_months": null,
+      "is_active": true
+    },
+    {
+      "product_code": "CHK-PR",
+      "name": "Premier Checking",
+      "category": "checking",
+      "description": "Interest-bearing checking with ATM surcharge reimbursements and free domestic wires for customers maintaining a $5,000 average monthly balance.",
+      "annual_fee": null,
+      "min_opening_deposit": 100.00,
+      "min_balance": 5000.00,
+      "term_months": null,
+      "is_active": true
+    },
+    {
+      "product_code": "SAV-HY",
+      "name": "High-Yield Savings",
+      "category": "savings",
+      "description": "Variable-rate statement savings account earning a competitive APY on balances of $1,000 or more.",
+      "annual_fee": null,
+      "min_opening_deposit": 1000.00,
+      "min_balance": 1000.00,
+      "term_months": null,
+      "is_active": true
+    },
+    {
+      "product_code": "MMA-01",
+      "name": "Money Market Account",
+      "category": "money_market",
+      "description": "Tiered-rate money market account with check-writing privileges and a $2,500 minimum opening deposit.",
+      "annual_fee": null,
+      "min_opening_deposit": 2500.00,
+      "min_balance": 2500.00,
+      "term_months": null,
+      "is_active": true
+    },
+    {
+      "product_code": "CD-06",
+      "name": "6-Month Certificate of Deposit",
+      "category": "cd",
+      "description": "Fixed-rate, 6-month time deposit with guaranteed APY for the full term.",
+      "annual_fee": null,
+      "min_opening_deposit": 1000.00,
+      "min_balance": null,
+      "term_months": 6,
+      "is_active": true
+    },
+    {
+      "product_code": "CD-12",
+      "name": "12-Month Certificate of Deposit",
+      "category": "cd",
+      "description": "Fixed-rate, 12-month time deposit offering the highest current APY in the Northwind CD ladder.",
+      "annual_fee": null,
+      "min_opening_deposit": 1000.00,
+      "min_balance": null,
+      "term_months": 12,
+      "is_active": true
+    },
+    {
+      "product_code": "CD-24",
+      "name": "24-Month Certificate of Deposit",
+      "category": "cd",
+      "description": "Fixed-rate, 24-month time deposit balancing term certainty with a competitive yield.",
+      "annual_fee": null,
+      "min_opening_deposit": 1000.00,
+      "min_balance": null,
+      "term_months": 24,
+      "is_active": true
+    },
+    {
+      "product_code": "CD-36",
+      "name": "36-Month Certificate of Deposit",
+      "category": "cd",
+      "description": "Fixed-rate, 36-month time deposit for customers seeking medium-term rate certainty.",
+      "annual_fee": null,
+      "min_opening_deposit": 1000.00,
+      "min_balance": null,
+      "term_months": 36,
+      "is_active": true
+    },
+    {
+      "product_code": "CD-60",
+      "name": "60-Month Certificate of Deposit",
+      "category": "cd",
+      "description": "Fixed-rate, 60-month time deposit providing long-term rate certainty; current APY trails shorter CD terms due to an inverted yield curve.",
+      "annual_fee": null,
+      "min_opening_deposit": 1000.00,
+      "min_balance": null,
+      "term_months": 60,
+      "is_active": true
+    },
+    {
+      "product_code": "PLAT-RW-24",
+      "name": "Platinum Rewards Credit Card",
+      "category": "credit_card",
+      "description": "Premium travel-and-dining rewards card with 3x points on travel/dining, 1.5x on all other purchases, and a $95 annual fee.",
+      "annual_fee": 95.00,
+      "min_opening_deposit": null,
+      "min_balance": null,
+      "term_months": null,
+      "is_active": true
+    },
+    {
+      "product_code": "CASH-EV-24",
+      "name": "Cash Everyday Credit Card",
+      "category": "credit_card",
+      "description": "No-annual-fee flat-rate cash back card earning 2% on every eligible purchase with no category restrictions.",
+      "annual_fee": 0.00,
+      "min_opening_deposit": null,
+      "min_balance": null,
+      "term_months": null,
+      "is_active": true
+    },
+    {
+      "product_code": "SEC-BD-24",
+      "name": "Secured Builder Credit Card",
+      "category": "credit_card",
+      "description": "Secured credit-building card requiring a $500–$2,500 security deposit equal to the credit limit; reports to all three major bureaus.",
+      "annual_fee": 0.00,
+      "min_opening_deposit": 500.00,
+      "min_balance": null,
+      "term_months": null,
+      "is_active": true
+    },
+    {
+      "product_code": "MTG-30F",
+      "name": "30-Year Fixed-Rate Mortgage",
+      "category": "mortgage",
+      "description": "Conforming 30-year fixed-rate mortgage with LTV up to 97% (with PMI) and a minimum FICO of 640.",
+      "annual_fee": null,
+      "min_opening_deposit": null,
+      "min_balance": null,
+      "term_months": 360,
+      "is_active": true
+    },
+    {
+      "product_code": "AUTO-NEW",
+      "name": "New Auto Loan",
+      "category": "auto_loan",
+      "description": "Fixed-rate new vehicle purchase loan with terms up to 84 months and LTV up to 110% of NADA retail value.",
+      "annual_fee": null,
+      "min_opening_deposit": null,
+      "min_balance": null,
+      "term_months": null,
+      "is_active": true
+    },
+    {
+      "product_code": "PERS-UNS",
+      "name": "Unsecured Personal Loan",
+      "category": "personal_loan",
+      "description": "Fixed-rate unsecured personal loan from $1,000 to $50,000 with terms of 12–60 months; requires minimum FICO of 640.",
+      "annual_fee": null,
+      "min_opening_deposit": null,
+      "min_balance": null,
+      "term_months": null,
+      "is_active": true
+    }
+  ],
+  "rates": [
+    { "product_code": "SAV-HY", "term_months": null, "apr": 4.85, "rate_type": "apy", "effective_date": "2025-07-01", "credit_tier": null },
+    { "product_code": "SAV-HY", "term_months": null, "apr": 4.65, "rate_type": "apy", "effective_date": "2025-10-01", "credit_tier": null },
+    { "product_code": "SAV-HY", "term_months": null, "apr": 4.45, "rate_type": "apy", "effective_date": "2026-01-01", "credit_tier": null },
+    { "product_code": "SAV-HY", "term_months": null, "apr": 4.30, "rate_type": "apy", "effective_date": "2026-04-01", "credit_tier": null },
+
+    { "product_code": "MMA-01", "term_months": null, "apr": 4.60, "rate_type": "apy", "effective_date": "2025-07-01", "credit_tier": null },
+    { "product_code": "MMA-01", "term_months": null, "apr": 4.40, "rate_type": "apy", "effective_date": "2025-10-01", "credit_tier": null },
+    { "product_code": "MMA-01", "term_months": null, "apr": 4.20, "rate_type": "apy", "effective_date": "2026-01-01", "credit_tier": null },
+    { "product_code": "MMA-01", "term_months": null, "apr": 4.05, "rate_type": "apy", "effective_date": "2026-04-01", "credit_tier": null },
+
+    { "product_code": "CD-06", "term_months": 6, "apr": 5.00, "rate_type": "apy", "effective_date": "2025-07-01", "credit_tier": null },
+    { "product_code": "CD-06", "term_months": 6, "apr": 4.85, "rate_type": "apy", "effective_date": "2025-10-01", "credit_tier": null },
+    { "product_code": "CD-06", "term_months": 6, "apr": 4.85, "rate_type": "apy", "effective_date": "2026-01-01", "credit_tier": null },
+    { "product_code": "CD-06", "term_months": 6, "apr": 4.75, "rate_type": "apy", "effective_date": "2026-04-01", "credit_tier": null },
+
+    { "product_code": "CD-12", "term_months": 12, "apr": 5.10, "rate_type": "apy", "effective_date": "2025-07-01", "credit_tier": null },
+    { "product_code": "CD-12", "term_months": 12, "apr": 4.90, "rate_type": "apy", "effective_date": "2025-10-01", "credit_tier": null },
+    { "product_code": "CD-12", "term_months": 12, "apr": 4.75, "rate_type": "apy", "effective_date": "2026-01-01", "credit_tier": null },
+    { "product_code": "CD-12", "term_months": 12, "apr": 4.60, "rate_type": "apy", "effective_date": "2026-04-01", "credit_tier": null },
+
+    { "product_code": "CD-24", "term_months": 24, "apr": 4.90, "rate_type": "apy", "effective_date": "2025-07-01", "credit_tier": null },
+    { "product_code": "CD-24", "term_months": 24, "apr": 4.65, "rate_type": "apy", "effective_date": "2025-10-01", "credit_tier": null },
+    { "product_code": "CD-24", "term_months": 24, "apr": 4.50, "rate_type": "apy", "effective_date": "2026-01-01", "credit_tier": null },
+    { "product_code": "CD-24", "term_months": 24, "apr": 4.40, "rate_type": "apy", "effective_date": "2026-04-01", "credit_tier": null },
+
+    { "product_code": "CD-36", "term_months": 36, "apr": 4.75, "rate_type": "apy", "effective_date": "2025-07-01", "credit_tier": null },
+    { "product_code": "CD-36", "term_months": 36, "apr": 4.50, "rate_type": "apy", "effective_date": "2025-10-01", "credit_tier": null },
+    { "product_code": "CD-36", "term_months": 36, "apr": 4.35, "rate_type": "apy", "effective_date": "2026-01-01", "credit_tier": null },
+    { "product_code": "CD-36", "term_months": 36, "apr": 4.25, "rate_type": "apy", "effective_date": "2026-04-01", "credit_tier": null },
+
+    { "product_code": "CD-60", "term_months": 60, "apr": 4.60, "rate_type": "apy", "effective_date": "2025-07-01", "credit_tier": null },
+    { "product_code": "CD-60", "term_months": 60, "apr": 4.40, "rate_type": "apy", "effective_date": "2025-10-01", "credit_tier": null },
+    { "product_code": "CD-60", "term_months": 60, "apr": 4.25, "rate_type": "apy", "effective_date": "2026-01-01", "credit_tier": null },
+    { "product_code": "CD-60", "term_months": 60, "apr": 4.15, "rate_type": "apy", "effective_date": "2026-04-01", "credit_tier": null },
+
+    { "product_code": "PLAT-RW-24", "term_months": null, "apr": 21.24, "rate_type": "purchase_apr", "effective_date": "2025-07-01", "credit_tier": "excellent" },
+    { "product_code": "PLAT-RW-24", "term_months": null, "apr": 20.74, "rate_type": "purchase_apr", "effective_date": "2025-10-01", "credit_tier": "excellent" },
+    { "product_code": "PLAT-RW-24", "term_months": null, "apr": 20.24, "rate_type": "purchase_apr", "effective_date": "2026-01-01", "credit_tier": "excellent" },
+    { "product_code": "PLAT-RW-24", "term_months": null, "apr": 19.99, "rate_type": "purchase_apr", "effective_date": "2026-04-01", "credit_tier": "excellent" },
+
+    { "product_code": "PLAT-RW-24", "term_months": null, "apr": 25.24, "rate_type": "purchase_apr", "effective_date": "2025-07-01", "credit_tier": "good" },
+    { "product_code": "PLAT-RW-24", "term_months": null, "apr": 24.74, "rate_type": "purchase_apr", "effective_date": "2025-10-01", "credit_tier": "good" },
+    { "product_code": "PLAT-RW-24", "term_months": null, "apr": 24.24, "rate_type": "purchase_apr", "effective_date": "2026-01-01", "credit_tier": "good" },
+    { "product_code": "PLAT-RW-24", "term_months": null, "apr": 23.99, "rate_type": "purchase_apr", "effective_date": "2026-04-01", "credit_tier": "good" },
+
+    { "product_code": "PLAT-RW-24", "term_months": null, "apr": 29.24, "rate_type": "purchase_apr", "effective_date": "2025-07-01", "credit_tier": "fair" },
+    { "product_code": "PLAT-RW-24", "term_months": null, "apr": 28.74, "rate_type": "purchase_apr", "effective_date": "2025-10-01", "credit_tier": "fair" },
+    { "product_code": "PLAT-RW-24", "term_months": null, "apr": 28.24, "rate_type": "purchase_apr", "effective_date": "2026-01-01", "credit_tier": "fair" },
+    { "product_code": "PLAT-RW-24", "term_months": null, "apr": 27.99, "rate_type": "purchase_apr", "effective_date": "2026-04-01", "credit_tier": "fair" },
+
+    { "product_code": "CASH-EV-24", "term_months": null, "apr": 23.24, "rate_type": "purchase_apr", "effective_date": "2025-07-01", "credit_tier": "excellent" },
+    { "product_code": "CASH-EV-24", "term_months": null, "apr": 22.74, "rate_type": "purchase_apr", "effective_date": "2025-10-01", "credit_tier": "excellent" },
+    { "product_code": "CASH-EV-24", "term_months": null, "apr": 22.24, "rate_type": "purchase_apr", "effective_date": "2026-01-01", "credit_tier": "excellent" },
+    { "product_code": "CASH-EV-24", "term_months": null, "apr": 21.99, "rate_type": "purchase_apr", "effective_date": "2026-04-01", "credit_tier": "excellent" },
+
+    { "product_code": "CASH-EV-24", "term_months": null, "apr": 27.24, "rate_type": "purchase_apr", "effective_date": "2025-07-01", "credit_tier": "good" },
+    { "product_code": "CASH-EV-24", "term_months": null, "apr": 26.74, "rate_type": "purchase_apr", "effective_date": "2025-10-01", "credit_tier": "good" },
+    { "product_code": "CASH-EV-24", "term_months": null, "apr": 26.24, "rate_type": "purchase_apr", "effective_date": "2026-01-01", "credit_tier": "good" },
+    { "product_code": "CASH-EV-24", "term_months": null, "apr": 25.99, "rate_type": "purchase_apr", "effective_date": "2026-04-01", "credit_tier": "good" },
+
+    { "product_code": "CASH-EV-24", "term_months": null, "apr": 31.24, "rate_type": "purchase_apr", "effective_date": "2025-07-01", "credit_tier": "fair" },
+    { "product_code": "CASH-EV-24", "term_months": null, "apr": 30.74, "rate_type": "purchase_apr", "effective_date": "2025-10-01", "credit_tier": "fair" },
+    { "product_code": "CASH-EV-24", "term_months": null, "apr": 30.24, "rate_type": "purchase_apr", "effective_date": "2026-01-01", "credit_tier": "fair" },
+    { "product_code": "CASH-EV-24", "term_months": null, "apr": 29.99, "rate_type": "purchase_apr", "effective_date": "2026-04-01", "credit_tier": "fair" },
+
+    { "product_code": "SEC-BD-24", "term_months": null, "apr": 28.99, "rate_type": "purchase_apr", "effective_date": "2025-07-01", "credit_tier": "standard" },
+    { "product_code": "SEC-BD-24", "term_months": null, "apr": 28.49, "rate_type": "purchase_apr", "effective_date": "2025-10-01", "credit_tier": "standard" },
+    { "product_code": "SEC-BD-24", "term_months": null, "apr": 27.99, "rate_type": "purchase_apr", "effective_date": "2026-01-01", "credit_tier": "standard" },
+    { "product_code": "SEC-BD-24", "term_months": null, "apr": 26.99, "rate_type": "purchase_apr", "effective_date": "2026-04-01", "credit_tier": "standard" },
+
+    { "product_code": "MTG-30F", "term_months": 360, "apr": 7.50, "rate_type": "fixed_apr", "effective_date": "2025-07-01", "credit_tier": "excellent" },
+    { "product_code": "MTG-30F", "term_months": 360, "apr": 7.25, "rate_type": "fixed_apr", "effective_date": "2025-10-01", "credit_tier": "excellent" },
+    { "product_code": "MTG-30F", "term_months": 360, "apr": 7.125, "rate_type": "fixed_apr", "effective_date": "2026-01-01", "credit_tier": "excellent" },
+    { "product_code": "MTG-30F", "term_months": 360, "apr": 6.875, "rate_type": "fixed_apr", "effective_date": "2026-04-01", "credit_tier": "excellent" },
+
+    { "product_code": "MTG-30F", "term_months": 360, "apr": 7.75, "rate_type": "fixed_apr", "effective_date": "2025-07-01", "credit_tier": "good" },
+    { "product_code": "MTG-30F", "term_months": 360, "apr": 7.50, "rate_type": "fixed_apr", "effective_date": "2025-10-01", "credit_tier": "good" },
+    { "product_code": "MTG-30F", "term_months": 360, "apr": 7.375, "rate_type": "fixed_apr", "effective_date": "2026-01-01", "credit_tier": "good" },
+    { "product_code": "MTG-30F", "term_months": 360, "apr": 7.125, "rate_type": "fixed_apr", "effective_date": "2026-04-01", "credit_tier": "good" },
+
+    { "product_code": "MTG-30F", "term_months": 360, "apr": 8.50, "rate_type": "fixed_apr", "effective_date": "2025-07-01", "credit_tier": "fair" },
+    { "product_code": "MTG-30F", "term_months": 360, "apr": 8.25, "rate_type": "fixed_apr", "effective_date": "2025-10-01", "credit_tier": "fair" },
+    { "product_code": "MTG-30F", "term_months": 360, "apr": 8.00, "rate_type": "fixed_apr", "effective_date": "2026-01-01", "credit_tier": "fair" },
+    { "product_code": "MTG-30F", "term_months": 360, "apr": 7.75, "rate_type": "fixed_apr", "effective_date": "2026-04-01", "credit_tier": "fair" },
+
+    { "product_code": "AUTO-NEW", "term_months": null, "apr": 7.24, "rate_type": "fixed_apr", "effective_date": "2025-07-01", "credit_tier": "excellent" },
+    { "product_code": "AUTO-NEW", "term_months": null, "apr": 6.99, "rate_type": "fixed_apr", "effective_date": "2025-10-01", "credit_tier": "excellent" },
+    { "product_code": "AUTO-NEW", "term_months": null, "apr": 6.49, "rate_type": "fixed_apr", "effective_date": "2026-01-01", "credit_tier": "excellent" },
+    { "product_code": "AUTO-NEW", "term_months": null, "apr": 5.99, "rate_type": "fixed_apr", "effective_date": "2026-04-01", "credit_tier": "excellent" },
+
+    { "product_code": "AUTO-NEW", "term_months": null, "apr": 8.99, "rate_type": "fixed_apr", "effective_date": "2025-07-01", "credit_tier": "good" },
+    { "product_code": "AUTO-NEW", "term_months": null, "apr": 8.49, "rate_type": "fixed_apr", "effective_date": "2025-10-01", "credit_tier": "good" },
+    { "product_code": "AUTO-NEW", "term_months": null, "apr": 7.99, "rate_type": "fixed_apr", "effective_date": "2026-01-01", "credit_tier": "good" },
+    { "product_code": "AUTO-NEW", "term_months": null, "apr": 7.49, "rate_type": "fixed_apr", "effective_date": "2026-04-01", "credit_tier": "good" },
+
+    { "product_code": "AUTO-NEW", "term_months": null, "apr": 13.49, "rate_type": "fixed_apr", "effective_date": "2025-07-01", "credit_tier": "fair" },
+    { "product_code": "AUTO-NEW", "term_months": null, "apr": 12.99, "rate_type": "fixed_apr", "effective_date": "2025-10-01", "credit_tier": "fair" },
+    { "product_code": "AUTO-NEW", "term_months": null, "apr": 11.99, "rate_type": "fixed_apr", "effective_date": "2026-01-01", "credit_tier": "fair" },
+    { "product_code": "AUTO-NEW", "term_months": null, "apr": 10.99, "rate_type": "fixed_apr", "effective_date": "2026-04-01", "credit_tier": "fair" },
+
+    { "product_code": "PERS-UNS", "term_months": null, "apr": 12.99, "rate_type": "fixed_apr", "effective_date": "2025-07-01", "credit_tier": "excellent" },
+    { "product_code": "PERS-UNS", "term_months": null, "apr": 12.49, "rate_type": "fixed_apr", "effective_date": "2025-10-01", "credit_tier": "excellent" },
+    { "product_code": "PERS-UNS", "term_months": null, "apr": 11.99, "rate_type": "fixed_apr", "effective_date": "2026-01-01", "credit_tier": "excellent" },
+    { "product_code": "PERS-UNS", "term_months": null, "apr": 10.99, "rate_type": "fixed_apr", "effective_date": "2026-04-01", "credit_tier": "excellent" },
+
+    { "product_code": "PERS-UNS", "term_months": null, "apr": 17.99, "rate_type": "fixed_apr", "effective_date": "2025-07-01", "credit_tier": "good" },
+    { "product_code": "PERS-UNS", "term_months": null, "apr": 17.49, "rate_type": "fixed_apr", "effective_date": "2025-10-01", "credit_tier": "good" },
+    { "product_code": "PERS-UNS", "term_months": null, "apr": 16.99, "rate_type": "fixed_apr", "effective_date": "2026-01-01", "credit_tier": "good" },
+    { "product_code": "PERS-UNS", "term_months": null, "apr": 15.99, "rate_type": "fixed_apr", "effective_date": "2026-04-01", "credit_tier": "good" },
+
+    { "product_code": "PERS-UNS", "term_months": null, "apr": 23.99, "rate_type": "fixed_apr", "effective_date": "2025-07-01", "credit_tier": "fair" },
+    { "product_code": "PERS-UNS", "term_months": null, "apr": 23.49, "rate_type": "fixed_apr", "effective_date": "2025-10-01", "credit_tier": "fair" },
+    { "product_code": "PERS-UNS", "term_months": null, "apr": 22.99, "rate_type": "fixed_apr", "effective_date": "2026-01-01", "credit_tier": "fair" },
+    { "product_code": "PERS-UNS", "term_months": null, "apr": 21.99, "rate_type": "fixed_apr", "effective_date": "2026-04-01", "credit_tier": "fair" }
+  ],
+  "fees": [
+    {
+      "product_code": "CHK-EV",
+      "fee_type": "overdraft",
+      "amount": 35.00,
+      "unit": "per_item",
+      "waiver_condition": "No fee if the account is overdrawn by less than $5.00 at end of business day. Maximum 3 overdraft fees per business day."
+    },
+    {
+      "product_code": "CHK-PR",
+      "fee_type": "overdraft",
+      "amount": 35.00,
+      "unit": "per_item",
+      "waiver_condition": "No fee if the account is overdrawn by less than $5.00 at end of business day. Maximum 3 overdraft fees per business day."
+    },
+    {
+      "product_code": "CHK-EV",
+      "fee_type": "nsf",
+      "amount": 35.00,
+      "unit": "per_item",
+      "waiver_condition": "Maximum 3 NSF fees per business day."
+    },
+    {
+      "product_code": "CHK-PR",
+      "fee_type": "nsf",
+      "amount": 35.00,
+      "unit": "per_item",
+      "waiver_condition": "Maximum 3 NSF fees per business day."
+    },
+    {
+      "product_code": "CHK-EV",
+      "fee_type": "monthly_maintenance",
+      "amount": 12.00,
+      "unit": "per_month",
+      "waiver_condition": "Waived with average daily balance of $500.00 or more, or qualifying direct deposit of $1,000.00 or more per month."
+    },
+    {
+      "product_code": "CHK-PR",
+      "fee_type": "monthly_maintenance",
+      "amount": 25.00,
+      "unit": "per_month",
+      "waiver_condition": "Waived with average monthly collected balance of $5,000.00 or more."
+    },
+    {
+      "product_code": "CHK-EV",
+      "fee_type": "atm_out_of_network",
+      "amount": 3.50,
+      "unit": "per_item",
+      "waiver_condition": null
+    },
+    {
+      "product_code": "CHK-EV",
+      "fee_type": "stop_payment",
+      "amount": 32.00,
+      "unit": "per_item",
+      "waiver_condition": "Stop payment orders on checks expire after 6 months; renewal requires an additional $32.00 fee."
+    },
+    {
+      "product_code": "CHK-EV",
+      "fee_type": "paper_statement",
+      "amount": 3.00,
+      "unit": "per_month",
+      "waiver_condition": "Waived with enrollment in electronic statements (e-statements)."
+    },
+    {
+      "product_code": "CHK-EV",
+      "fee_type": "wire_outbound_domestic",
+      "amount": 30.00,
+      "unit": "per_item",
+      "waiver_condition": "Premier Checking holders receive 2 free outbound domestic wires per statement cycle."
+    },
+    {
+      "product_code": "CHK-EV",
+      "fee_type": "wire_outbound_international",
+      "amount": 45.00,
+      "unit": "per_item",
+      "waiver_condition": null
+    },
+    {
+      "product_code": "CHK-EV",
+      "fee_type": "wire_incoming",
+      "amount": 15.00,
+      "unit": "per_item",
+      "waiver_condition": null
+    },
+    {
+      "product_code": "PLAT-RW-24",
+      "fee_type": "foreign_transaction",
+      "amount": 3.00,
+      "unit": "percent",
+      "waiver_condition": null
+    },
+    {
+      "product_code": "CASH-EV-24",
+      "fee_type": "foreign_transaction",
+      "amount": 3.00,
+      "unit": "percent",
+      "waiver_condition": null
+    },
+    {
+      "product_code": "SEC-BD-24",
+      "fee_type": "foreign_transaction",
+      "amount": 3.00,
+      "unit": "percent",
+      "waiver_condition": null
+    },
+    {
+      "product_code": "PLAT-RW-24",
+      "fee_type": "late_payment",
+      "amount": 40.00,
+      "unit": "per_occurrence",
+      "waiver_condition": "Not assessed on the first late payment in any 12-month period if the account is otherwise in good standing."
+    },
+    {
+      "product_code": "CASH-EV-24",
+      "fee_type": "late_payment",
+      "amount": 40.00,
+      "unit": "per_occurrence",
+      "waiver_condition": "Not assessed on the first late payment in any 12-month period if the account is otherwise in good standing."
+    },
+    {
+      "product_code": "SEC-BD-24",
+      "fee_type": "late_payment",
+      "amount": 40.00,
+      "unit": "per_occurrence",
+      "waiver_condition": null
+    },
+    {
+      "product_code": "CD-06",
+      "fee_type": "cd_early_withdrawal",
+      "amount": 90,
+      "unit": "days_interest",
+      "waiver_condition": "Applies to CD terms of 12 months or fewer. If accrued interest is insufficient, penalty reduces principal."
+    },
+    {
+      "product_code": "CD-12",
+      "fee_type": "cd_early_withdrawal",
+      "amount": 90,
+      "unit": "days_interest",
+      "waiver_condition": "Applies to CD terms of 12 months or fewer. If accrued interest is insufficient, penalty reduces principal."
+    },
+    {
+      "product_code": "CD-24",
+      "fee_type": "cd_early_withdrawal",
+      "amount": 180,
+      "unit": "days_interest",
+      "waiver_condition": "Applies to CD terms exceeding 12 months. If accrued interest is insufficient, penalty reduces principal."
+    },
+    {
+      "product_code": "CD-36",
+      "fee_type": "cd_early_withdrawal",
+      "amount": 180,
+      "unit": "days_interest",
+      "waiver_condition": "Applies to CD terms exceeding 12 months. If accrued interest is insufficient, penalty reduces principal."
+    },
+    {
+      "product_code": "CD-60",
+      "fee_type": "cd_early_withdrawal",
+      "amount": 180,
+      "unit": "days_interest",
+      "waiver_condition": "Applies to CD terms exceeding 12 months. If accrued interest is insufficient, penalty reduces principal."
+    }
+  ],
+  "transactions": [
+    { "transaction_id": "TXN-2026-000001", "customer_id": "CUST-4471", "account_id": "ACCT-CHK-88213", "posted_date": "2026-04-01", "description": "PAYROLL DIRECT DEPOSIT", "category": "payroll", "amount": 2850.00, "balance_after": 4050.00 },
+    { "transaction_id": "TXN-2026-000002", "customer_id": "CUST-4471", "account_id": "ACCT-CHK-88213", "posted_date": "2026-04-03", "description": "WHOLE FOODS MARKET", "category": "debit_purchase", "amount": -87.42, "balance_after": 3962.58 },
+    { "transaction_id": "TXN-2026-000003", "customer_id": "CUST-4471", "account_id": "ACCT-CHK-88213", "posted_date": "2026-04-04", "description": "CITY ELECTRIC ACH", "category": "ach_debit", "amount": -134.00, "balance_after": 3828.58 },
+    { "transaction_id": "TXN-2026-000004", "customer_id": "CUST-4471", "account_id": "ACCT-CHK-88213", "posted_date": "2026-04-07", "description": "ATM CASH WITHDRAWAL", "category": "atm_withdrawal", "amount": -200.00, "balance_after": 3628.58 },
+    { "transaction_id": "TXN-2026-000005", "customer_id": "CUST-4471", "account_id": "ACCT-CHK-88213", "posted_date": "2026-04-10", "description": "RENT PAYMENT ACH", "category": "ach_debit", "amount": -1650.00, "balance_after": 1978.58 },
+    { "transaction_id": "TXN-2026-000006", "customer_id": "CUST-4471", "account_id": "ACCT-CHK-88213", "posted_date": "2026-04-11", "description": "SHELL GAS STATION", "category": "debit_purchase", "amount": -62.15, "balance_after": 1916.43 },
+    { "transaction_id": "TXN-2026-000007", "customer_id": "CUST-4471", "account_id": "ACCT-CHK-88213", "posted_date": "2026-04-14", "description": "COMCAST INTERNET ACH", "category": "ach_debit", "amount": -79.99, "balance_after": 1836.44 },
+    { "transaction_id": "TXN-2026-000008", "customer_id": "CUST-4471", "account_id": "ACCT-CHK-88213", "posted_date": "2026-04-15", "description": "PAYROLL DIRECT DEPOSIT", "category": "payroll", "amount": 2850.00, "balance_after": 4686.44 },
+    { "transaction_id": "TXN-2026-000009", "customer_id": "CUST-4471", "account_id": "ACCT-CHK-88213", "posted_date": "2026-04-17", "description": "OLIVE GARDEN RESTAURANT", "category": "debit_purchase", "amount": -54.20, "balance_after": 4632.24 },
+    { "transaction_id": "TXN-2026-000010", "customer_id": "CUST-4471", "account_id": "ACCT-CHK-88213", "posted_date": "2026-04-20", "description": "NETFLIX SUBSCRIPTION", "category": "debit_purchase", "amount": -17.99, "balance_after": 4614.25 },
+    { "transaction_id": "TXN-2026-000011", "customer_id": "CUST-4471", "account_id": "ACCT-CHK-88213", "posted_date": "2026-04-22", "description": "CVS PHARMACY", "category": "debit_purchase", "amount": -43.67, "balance_after": 4570.58 },
+    { "transaction_id": "TXN-2026-000012", "customer_id": "CUST-4471", "account_id": "ACCT-CHK-88213", "posted_date": "2026-04-25", "description": "VERIZON WIRELESS ACH", "category": "ach_debit", "amount": -89.00, "balance_after": 4481.58 },
+    { "transaction_id": "TXN-2026-000013", "customer_id": "CUST-4471", "account_id": "ACCT-CHK-88213", "posted_date": "2026-05-01", "description": "PAYROLL DIRECT DEPOSIT", "category": "payroll", "amount": 2850.00, "balance_after": 7331.58 },
+    { "transaction_id": "TXN-2026-000014", "customer_id": "CUST-4471", "account_id": "ACCT-CHK-88213", "posted_date": "2026-05-02", "description": "RENT PAYMENT ACH", "category": "ach_debit", "amount": -1650.00, "balance_after": 5681.58 },
+    { "transaction_id": "TXN-2026-000015", "customer_id": "CUST-4471", "account_id": "ACCT-CHK-88213", "posted_date": "2026-05-05", "description": "TARGET STORES", "category": "debit_purchase", "amount": -112.34, "balance_after": 5569.24 },
+    { "transaction_id": "TXN-2026-000016", "customer_id": "CUST-4471", "account_id": "ACCT-CHK-88213", "posted_date": "2026-05-07", "description": "CITY ELECTRIC ACH", "category": "ach_debit", "amount": -118.50, "balance_after": 5450.74 },
+    { "transaction_id": "TXN-2026-000017", "customer_id": "CUST-4471", "account_id": "ACCT-CHK-88213", "posted_date": "2026-05-08", "description": "OUTBOUND INTERNATIONAL WIRE FEE", "category": "fee", "amount": -45.00, "balance_after": 5405.74 },
+    { "transaction_id": "TXN-2026-000018", "customer_id": "CUST-4471", "account_id": "ACCT-CHK-88213", "posted_date": "2026-05-08", "description": "INTL WIRE TO BENEFICIARY — SWIFT MT103", "category": "wire_transfer", "amount": -2500.00, "balance_after": 2905.74 },
+    { "transaction_id": "TXN-2026-000019", "customer_id": "CUST-4471", "account_id": "ACCT-CHK-88213", "posted_date": "2026-05-09", "description": "ATM CASH WITHDRAWAL", "category": "atm_withdrawal", "amount": -300.00, "balance_after": 2605.74 },
+    { "transaction_id": "TXN-2026-000020", "customer_id": "CUST-4471", "account_id": "ACCT-CHK-88213", "posted_date": "2026-05-12", "description": "BP GAS STATION", "category": "debit_purchase", "amount": -58.90, "balance_after": 2546.84 },
+    { "transaction_id": "TXN-2026-000021", "customer_id": "CUST-4471", "account_id": "ACCT-CHK-88213", "posted_date": "2026-05-14", "description": "COMCAST INTERNET ACH", "category": "ach_debit", "amount": -79.99, "balance_after": 2466.85 },
+    { "transaction_id": "TXN-2026-000022", "customer_id": "CUST-4471", "account_id": "ACCT-CHK-88213", "posted_date": "2026-05-15", "description": "PAYROLL DIRECT DEPOSIT", "category": "payroll", "amount": 2850.00, "balance_after": 5316.85 },
+    { "transaction_id": "TXN-2026-000023", "customer_id": "CUST-4471", "account_id": "ACCT-CHK-88213", "posted_date": "2026-05-17", "description": "CHILIS RESTAURANT", "category": "debit_purchase", "amount": -78.45, "balance_after": 5238.40 },
+    { "transaction_id": "TXN-2026-000024", "customer_id": "CUST-4471", "account_id": "ACCT-CHK-88213", "posted_date": "2026-05-20", "description": "AMAZON PRIME MEMBERSHIP", "category": "debit_purchase", "amount": -17.99, "balance_after": 5220.41 },
+    { "transaction_id": "TXN-2026-000025", "customer_id": "CUST-4471", "account_id": "ACCT-CHK-88213", "posted_date": "2026-05-22", "description": "KOHLS DEPARTMENT STORE", "category": "debit_purchase", "amount": -235.00, "balance_after": 4985.41 },
+    { "transaction_id": "TXN-2026-000026", "customer_id": "CUST-4471", "account_id": "ACCT-CHK-88213", "posted_date": "2026-05-27", "description": "VERIZON WIRELESS ACH", "category": "ach_debit", "amount": -89.00, "balance_after": 4896.41 },
+    { "transaction_id": "TXN-2026-000027", "customer_id": "CUST-4471", "account_id": "ACCT-CHK-88213", "posted_date": "2026-05-29", "description": "HOME DEPOT PURCHASE", "category": "debit_purchase", "amount": -450.00, "balance_after": 4446.41 },
+    { "transaction_id": "TXN-2026-000028", "customer_id": "CUST-4471", "account_id": "ACCT-CHK-88213", "posted_date": "2026-06-02", "description": "RENT PAYMENT ACH", "category": "ach_debit", "amount": -1650.00, "balance_after": 2796.41 },
+    { "transaction_id": "TXN-2026-000029", "customer_id": "CUST-4471", "account_id": "ACCT-CHK-88213", "posted_date": "2026-06-03", "description": "CITY ELECTRIC ACH", "category": "ach_debit", "amount": -141.22, "balance_after": 2655.19 },
+    { "transaction_id": "TXN-2026-000030", "customer_id": "CUST-4471", "account_id": "ACCT-CHK-88213", "posted_date": "2026-06-04", "description": "KROGER GROCERY", "category": "debit_purchase", "amount": -95.78, "balance_after": 2559.41 },
+    { "transaction_id": "TXN-2026-000031", "customer_id": "CUST-4471", "account_id": "ACCT-CHK-88213", "posted_date": "2026-06-05", "description": "ALLSTATE INSURANCE ACH", "category": "ach_debit", "amount": -187.50, "balance_after": 2371.91 },
+    { "transaction_id": "TXN-2026-000032", "customer_id": "CUST-4471", "account_id": "ACCT-CHK-88213", "posted_date": "2026-06-06", "description": "ATM CASH WITHDRAWAL", "category": "atm_withdrawal", "amount": -400.00, "balance_after": 1971.91 },
+    { "transaction_id": "TXN-2026-000033", "customer_id": "CUST-4471", "account_id": "ACCT-CHK-88213", "posted_date": "2026-06-07", "description": "SHELL GAS STATION", "category": "debit_purchase", "amount": -61.33, "balance_after": 1910.58 },
+    { "transaction_id": "TXN-2026-000034", "customer_id": "CUST-4471", "account_id": "ACCT-CHK-88213", "posted_date": "2026-06-08", "description": "ACE HARDWARE — EMERGENCY REPAIR", "category": "debit_purchase", "amount": -1850.00, "balance_after": 60.58 },
+    { "transaction_id": "TXN-2026-000035", "customer_id": "CUST-4471", "account_id": "ACCT-CHK-88213", "posted_date": "2026-06-09", "description": "VERIZON WIRELESS ACH", "category": "ach_debit", "amount": -89.00, "balance_after": -28.42 },
+    { "transaction_id": "TXN-2026-000036", "customer_id": "CUST-4471", "account_id": "ACCT-CHK-88213", "posted_date": "2026-06-09", "description": "OVERDRAFT FEE", "category": "fee", "amount": -35.00, "balance_after": -63.42 },
+    { "transaction_id": "TXN-2026-000037", "customer_id": "CUST-4471", "account_id": "ACCT-CHK-88213", "posted_date": "2026-06-10", "description": "NETFLIX SUBSCRIPTION", "category": "debit_purchase", "amount": -17.99, "balance_after": -81.41 },
+    { "transaction_id": "TXN-2026-000038", "customer_id": "CUST-4471", "account_id": "ACCT-CHK-88213", "posted_date": "2026-06-10", "description": "OVERDRAFT FEE", "category": "fee", "amount": -35.00, "balance_after": -116.41 },
+    { "transaction_id": "TXN-2026-000039", "customer_id": "CUST-4471", "account_id": "ACCT-CHK-88213", "posted_date": "2026-06-11", "description": "COMCAST INTERNET ACH", "category": "ach_debit", "amount": -79.99, "balance_after": -196.40 },
+    { "transaction_id": "TXN-2026-000040", "customer_id": "CUST-4471", "account_id": "ACCT-CHK-88213", "posted_date": "2026-06-11", "description": "OVERDRAFT FEE", "category": "fee", "amount": -35.00, "balance_after": -231.40 },
+    { "transaction_id": "TXN-2026-000041", "customer_id": "CUST-4471", "account_id": "ACCT-CHK-88213", "posted_date": "2026-06-15", "description": "PAYROLL DIRECT DEPOSIT", "category": "payroll", "amount": 2850.00, "balance_after": 2618.60 },
+    { "transaction_id": "TXN-2026-000042", "customer_id": "CUST-4471", "account_id": "ACCT-CHK-88213", "posted_date": "2026-06-17", "description": "WHOLE FOODS MARKET", "category": "debit_purchase", "amount": -102.15, "balance_after": 2516.45 },
+    { "transaction_id": "TXN-2026-000043", "customer_id": "CUST-4471", "account_id": "ACCT-CHK-88213", "posted_date": "2026-06-20", "description": "TEXAS ROADHOUSE", "category": "debit_purchase", "amount": -67.80, "balance_after": 2448.65 },
+    { "transaction_id": "TXN-2026-000044", "customer_id": "CUST-4471", "account_id": "ACCT-CHK-88213", "posted_date": "2026-06-24", "description": "ATM CASH WITHDRAWAL", "category": "atm_withdrawal", "amount": -200.00, "balance_after": 2248.65 },
+    { "transaction_id": "TXN-2026-000045", "customer_id": "CUST-4471", "account_id": "ACCT-CHK-88213", "posted_date": "2026-06-27", "description": "VERIZON WIRELESS ACH", "category": "ach_debit", "amount": -89.00, "balance_after": 2159.65 }
+  ]
+}

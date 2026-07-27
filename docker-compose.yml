@@ -1,0 +1,30 @@
+# Local development database.
+#
+# We use the official pgvector image, which is stock PostgreSQL 17 with the
+# `vector` extension pre-compiled. This is deliberately the *same* engine and
+# the *same* extension you get on Azure Database for PostgreSQL Flexible
+# Server, so the SQL in this repo runs unchanged in both places.
+#
+#   docker compose up -d
+#   arag init-db
+#
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    container_name: arag-postgres
+    environment:
+      POSTGRES_USER: arag
+      POSTGRES_PASSWORD: arag_local_dev_only
+      POSTGRES_DB: northwind
+    ports:
+      - "5432:5432"
+    volumes:
+      - arag-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U arag -d northwind"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  arag-pgdata:

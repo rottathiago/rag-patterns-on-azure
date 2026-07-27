@@ -1,0 +1,14 @@
+.env
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.arag_cache/
+.ipynb_checkpoints/
+dist/
+build/
+*.egg-info/
+.DS_Store
+eval/results/
