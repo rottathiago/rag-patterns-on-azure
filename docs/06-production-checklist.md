@@ -143,9 +143,9 @@ Each item has a status:
 
 ## Cost
 
-- [ ] **Token budget enforcement: `max_tokens` set where appropriate.**
-  `azure_clients.chat()` accepts `max_tokens`. The rewriter uses `max_tokens=200`; synthesis does not cap output (full answers may be long). Set a cap appropriate to your use case.
-  **Status: ⚠️ Partial** — `rewrite.py` sets `max_tokens=200`. `answer.py` and `agent.py` do not cap output tokens, which is appropriate for the teaching use case but should be reviewed for production.
+- [ ] **Token budget enforcement: `max_output_tokens` set where appropriate.**
+  `azure_clients.chat()` accepts the Responses API's `max_output_tokens`. The rewriter uses `max_output_tokens=500`; synthesis and the agent do not cap output. Set a cap appropriate to your use case.
+  **Status: ⚠️ Partial** — the rewriter is capped, while full answers remain uncapped for the teaching use case.
 
 - [ ] **Embedding cache to avoid re-embedding unchanged text.**
   Deterministic: same text + same model + same dimensions = same vector, always.
@@ -226,7 +226,7 @@ Each item has a status:
 | **Reranking** | Add a cross-encoder reranking step between retrieval and synthesis. For Azure AI Search, the semantic ranker does this. For PostgreSQL, integrate a Hugging Face cross-encoder or call a custom scoring endpoint. |
 | **Web UI** | Wrap the pattern runner in a FastAPI endpoint and add a React or Streamlit front end. The `RunMetrics` dataclass serialises cleanly to JSON. |
 | **Authentication / multi-tenancy** | Add a middleware layer that maps user identity to allowed document categories and filters retrieval results accordingly. |
-| **Streaming responses** | Replace `chat()` with `client.chat.completions.create(stream=True)` and yield token-by-token. The synthesis prompt and grounding logic are unchanged; only the delivery mechanism differs. |
+| **Streaming responses** | Use `client.responses.create(stream=True)` and yield response events token-by-token. The synthesis prompt and grounding logic are unchanged; only the delivery mechanism differs. |
 | **Conversation memory** | Prepend recent conversation turns to the system prompt or use a sliding-window summary. The agent's message list pattern generalises naturally. |
 
 ---

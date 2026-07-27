@@ -15,8 +15,7 @@ four things that matter in production and are usually missing from samples:
      ignores that hint and either waits too long or hammers the service.
 
   3. **Content-filter handling.** Azure applies safety filters. A blocked
-     request surfaces as an HTTP 400 with code `content_filter`; a truncated
-     response surfaces as `finish_reason == "content_filter"`. Both are normal
+     request surfaces as an API error or an incomplete response. Both are normal
      operating conditions, not crashes, and both need a human-readable message.
 
   4. **Usage capture.** Every response carries a `usage` block. We record it so
@@ -206,24 +205,36 @@ def _with_retries(operation: str, fn, max_attempts: int = 4):
 
 
 @dataclass
-class ChatResult:
-    """What a chat call produced, plus what it cost."""
+class ResponseToolCall:
+    """A function request returned by the Responses API."""
 
-    message: Any  # openai ChatCompletionMessage
-    finish_reason: str
+    call_id: str
+    name: str
+    arguments: str
+
+
+@dataclass
+class ChatResult:
+    """What a Responses API call produced, plus what it cost."""
+
+    content: str
+    tool_calls: list[ResponseToolCall]
+    output_items: list[dict[str, Any]]
+    status: str
     usage: Usage
 
     @property
-    def content(self) -> str:
-        return self.message.content or ""
-
-    @property
-    def tool_calls(self) -> list[Any]:
-        return list(self.message.tool_calls or [])
-
-    @property
     def wants_tools(self) -> bool:
-        return bool(self.message.tool_calls)
+        return bool(self.tool_calls)
+
+
+def _responses_tools(tools: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Flatten Chat Completions function schemas for the Responses API."""
+    converted = []
+    for tool in tools:
+        function = tool["function"]
+        converted.append({"type": "function", **function})
+    return converted
 
 
 def chat(
@@ -231,16 +242,15 @@ def chat(
     *,
     tools: Sequence[dict[str, Any]] | None = None,
     tool_choice: str = "auto",
-    temperature: float = 0.0,
-    max_tokens: int | None = None,
+    max_output_tokens: int | None = None,
     usage: Usage | None = None,
 ) -> ChatResult:
     """
-    One chat completion.
+    One call to the Foundry Responses API.
 
-    `temperature=0.0` by default. For retrieval-augmented answering you want
-    the model to faithfully report what the sources say, not to be creative.
-    Creativity here is another word for hallucination.
+    Conversation state is supplied explicitly in `messages`, including prior
+    response output items and function-call outputs. `store=False` keeps that
+    state in this process rather than relying on server-side response storage.
     """
     settings = get_settings()
     client = get_client()
@@ -248,14 +258,14 @@ def chat(
 
     request: dict[str, Any] = {
         "model": model,
-        "messages": list(messages),
-        "temperature": temperature,
+        "input": list(messages),
+        "store": False,
     }
     if tools:
-        request["tools"] = list(tools)
+        request["tools"] = _responses_tools(tools)
         request["tool_choice"] = tool_choice
-    if max_tokens is not None:
-        request["max_tokens"] = max_tokens
+    if max_output_tokens is not None:
+        request["max_output_tokens"] = max_output_tokens
 
     with span(
         f"chat {model}",
@@ -265,13 +275,11 @@ def chat(
             GEN_AI_REQUEST_MODEL: model,
         },
     ) as sp:
-        response = _with_retries("chat", lambda: client.chat.completions.create(**request))
-        choice = response.choices[0]
-
-        if choice.finish_reason == "content_filter":
+        response = _with_retries("response", lambda: client.responses.create(**request))
+        incomplete_reason = getattr(getattr(response, "incomplete_details", None), "reason", None)
+        if response.status == "incomplete" and incomplete_reason == "content_filter":
             raise ContentFilterError(
-                "The model's response was truncated by the Azure OpenAI content "
-                "filter (finish_reason='content_filter')."
+                "The model's response was truncated by the Azure OpenAI content filter."
             )
 
         call_usage = Usage()
@@ -282,11 +290,23 @@ def chat(
 
         sp.set_attribute(GEN_AI_USAGE_INPUT_TOKENS, call_usage.input_tokens)
         sp.set_attribute(GEN_AI_USAGE_OUTPUT_TOKENS, call_usage.output_tokens)
-        sp.set_attribute(GEN_AI_RESPONSE_FINISH_REASON, choice.finish_reason or "")
+        sp.set_attribute(GEN_AI_RESPONSE_FINISH_REASON, response.status or "")
+
+        tool_calls = [
+            ResponseToolCall(
+                call_id=item.call_id,
+                name=item.name,
+                arguments=item.arguments,
+            )
+            for item in response.output
+            if item.type == "function_call"
+        ]
 
         return ChatResult(
-            message=choice.message,
-            finish_reason=choice.finish_reason or "stop",
+            content=response.output_text or "",
+            tool_calls=tool_calls,
+            output_items=[item.model_dump(exclude_none=True) for item in response.output],
+            status=response.status or "completed",
             usage=call_usage,
         )
 

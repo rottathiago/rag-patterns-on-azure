@@ -42,7 +42,7 @@ class Settings(BaseSettings):
     # ── Azure OpenAI ───────────────────────────────────────────────────────
     azure_openai_endpoint: str = Field(default="", alias="AZURE_OPENAI_ENDPOINT")
     azure_openai_chat_deployment: str = Field(
-        default="gpt-4.1-mini", alias="AZURE_OPENAI_CHAT_DEPLOYMENT"
+        default="gpt-5.4-mini", alias="AZURE_OPENAI_CHAT_DEPLOYMENT"
     )
     azure_openai_embedding_deployment: str = Field(
         default="text-embedding-3-small", alias="AZURE_OPENAI_EMBEDDING_DEPLOYMENT"
@@ -100,13 +100,13 @@ class Settings(BaseSettings):
     @property
     def openai_base_url(self) -> str:
         """
-        Azure's **v1 API** surface.
+        Microsoft Foundry's **v1 Responses API** surface.
 
         Azure OpenAI historically required a dated `api-version` query string on
         every call ("2024-10-21", "2025-01-01-preview", ...), which meant your
         code broke or drifted whenever a new one shipped. The v1 surface removes
-        that: you point the stock `OpenAI` client at `/openai/v1/` and use it
-        exactly as you would against api.openai.com.
+        that: point the stock `OpenAI` client at the Foundry resource's
+        `/openai/v1/` path and call `client.responses.create(...)`.
 
         The older `AzureOpenAI` client still works and still needs
         `api_version=`; see docs/05-azure-setup.md for that compatibility path.
@@ -153,7 +153,7 @@ class Settings(BaseSettings):
                 "AZURE_OPENAI_ENDPOINT is not set.\n"
                 "  1. cp .env.example .env\n"
                 "  2. Set AZURE_OPENAI_ENDPOINT to your resource endpoint, e.g.\n"
-                "     https://my-resource.openai.azure.com\n"
+                "     https://my-resource.services.ai.azure.com\n"
                 "  3. Run `az login` (this repo authenticates with Entra ID, not API keys).\n"
                 "See docs/05-azure-setup.md."
             )

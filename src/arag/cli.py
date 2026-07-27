@@ -17,6 +17,7 @@ from rich.table import Table
 from arag import db
 from arag.config import ConfigError, describe_environment, get_settings
 from arag.display import console, print_cost_table, print_header, print_run
+from arag.judge import ComparisonVerdict, JudgeError, judge_comparison
 from arag.patterns import CORE_PATTERNS, DESCRIPTIONS, PATTERNS
 from arag.questions import QUESTIONS, get_question
 from arag.telemetry import setup_tracing
@@ -89,7 +90,7 @@ def doctor() -> None:
     try:
         from arag.azure_clients import chat
 
-        chat([{"role": "user", "content": "Reply with the single word: ok"}], max_tokens=5)
+        chat([{"role": "user", "content": "Reply with the single word: ok"}])
         console.print(
             f"[green]✓[/green] Azure OpenAI chat ({settings.azure_openai_chat_deployment})"
         )
@@ -176,6 +177,11 @@ def compare(
         ",".join(CORE_PATTERNS), "--patterns", help="Comma-separated pattern names."
     ),
     trace: bool = typer.Option(False, "--trace", help="Show each pattern's retrieval trace."),
+    judge: bool = typer.Option(
+        True,
+        "--judge/--no-judge",
+        help="Use an LLM judge to select the most efficient fully correct pattern.",
+    ),
 ) -> None:
     """Run several patterns over the same question(s) and compare them."""
     selected = [p.strip() for p in patterns.split(",") if p.strip()]
@@ -192,6 +198,7 @@ def compare(
         texts = [q.text for q in QUESTIONS]
 
     runs: dict[str, list] = {p: [] for p in selected}
+    verdicts: list[tuple[str, ComparisonVerdict]] = []
 
     for index, text in enumerate(texts):
         teaching = question_list[index] if question_list else None
@@ -212,47 +219,90 @@ def compare(
             runs[pattern].append(metrics)
             print_run(metrics, show_trace=trace)
 
-        if teaching:
-            _print_verdict(teaching, {p: runs[p][-1] for p in selected})
+        if judge:
+            verdict = _print_verdict(
+                text,
+                {p: runs[p][-1] for p in selected},
+                label=teaching.id if teaching else "custom",
+                reference_answer=teaching.ground_truth if teaching else "",
+                expect_abstention=teaching.expect_abstention if teaching else False,
+            )
+            if verdict is not None:
+                verdicts.append((teaching.id if teaching else "custom", verdict))
 
     print_cost_table(runs)
+    if verdicts:
+        _print_verdict_summary(verdicts)
 
 
-def _print_verdict(teaching, results: dict) -> None:
-    """Check each pattern's answer against the question's expectations."""
+def _print_verdict(
+    question: str,
+    results: dict,
+    *,
+    label: str,
+    reference_answer: str = "",
+    expect_abstention: bool = False,
+) -> ComparisonVerdict | None:
+    """Ask an LLM judge to select the cheapest fully sufficient result."""
+    try:
+        verdict = judge_comparison(
+            question,
+            results,
+            reference_answer=reference_answer,
+            expect_abstention=expect_abstention,
+        )
+    except JudgeError as exc:
+        console.print(f"\n[red]{label} LLM judge failed:[/red] {exc}")
+        return None
+
+    winner = verdict.winner or "none"
     table = Table(
-        title=f"{teaching.id} verdict — simplest sufficient pattern: {teaching.expected_winner}"
+        title=f"{label} LLM judge verdict — winner: {winner}"
     )
     table.add_column("Pattern")
-    table.add_column("Outcome")
+    table.add_column("Judge outcome")
+    table.add_column("Quality", justify="right")
+    table.add_column("Efficiency", justify="right")
     table.add_column("Time", justify="right")
     table.add_column("Cost", justify="right")
+    table.add_column("Reason")
 
-    for pattern, metrics in results.items():
-        if metrics.error and metrics.error != "skipped":
-            outcome = "[red]error[/red]"
-        elif teaching.expect_abstention:
-            outcome = (
-                "[green]abstained (correct)[/green]"
-                if metrics.abstained
-                else "[red]answered anyway — likely hallucinated[/red]"
-            )
-        else:
-            missing = [s for s in teaching.must_contain if s not in metrics.answer]
-            if metrics.abstained:
-                outcome = "[red]abstained — retrieval failed[/red]"
-            elif missing:
-                outcome = f"[red]missing: {', '.join(missing)}[/red]"
-            else:
-                outcome = "[green]correct[/green]"
-
+    for judgment in verdict.patterns:
+        metrics = results[judgment.pattern]
+        style = "green" if judgment.eligible else "red"
         table.add_row(
-            pattern,
-            outcome,
+            judgment.pattern,
+            f"[{style}]{judgment.outcome.replace('_', ' ')}[/{style}]",
+            f"{judgment.quality_score}/5",
+            f"{judgment.efficiency_score}/5",
             f"{metrics.latency_seconds:.1f}s",
             f"${metrics.usage.estimated_cost_usd():.5f}",
+            judgment.reason,
         )
 
+    console.print()
+    console.print(table)
+    console.print(
+        f"[bold]Verdict:[/bold] {verdict.rationale} "
+        f"[dim](confidence {verdict.confidence:.0%}; judge overhead: "
+        f"{verdict.usage.summary()})[/dim]"
+    )
+    return verdict
+
+
+def _print_verdict_summary(verdicts: list[tuple[str, ComparisonVerdict]]) -> None:
+    table = Table(title="LLM judge recommendations by question")
+    table.add_column("Question")
+    table.add_column("Winner", style="bold")
+    table.add_column("Confidence", justify="right")
+    table.add_column("Why")
+    for label, verdict in verdicts:
+        table.add_row(
+            label,
+            verdict.winner or "none",
+            f"{verdict.confidence:.0%}",
+            verdict.rationale,
+        )
     console.print()
     console.print(table)
 
@@ -263,7 +313,7 @@ def questions() -> None:
     print_header("Teaching questions")
     for q in QUESTIONS:
         console.print(f"\n[bold]{q.id}[/bold]  {q.text}")
-        console.print(f"  [cyan]simplest sufficient pattern:[/cyan] {q.expected_winner}")
+        console.print(f"  [cyan]designed to demonstrate:[/cyan] {q.expected_winner}")
         console.print(f"  [dim]{q.lesson}[/dim]")
 
 

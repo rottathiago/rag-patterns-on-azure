@@ -240,7 +240,7 @@ def _render_markdown(scores: list[QuestionScore], patterns: list[str]) -> str:
         "",
         "## Correctness",
         "",
-        "| Question | " + " | ".join(patterns) + " | Simplest sufficient |",
+        "| Question | " + " | ".join(patterns) + " | Designed expectation |",
         "| --- | " + " | ".join("---" for _ in patterns) + " | --- |",
     ]
 

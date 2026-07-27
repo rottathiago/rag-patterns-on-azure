@@ -39,7 +39,7 @@ sequenceDiagram
     participant OAI as Azure OpenAI
     participant PG as PostgreSQL
 
-    U->>OAI: chat(rewrite system prompt + question, max_tokens=200)
+    U->>OAI: responses.create(rewrite prompt, max_output_tokens=500)
     OAI-->>U: JSON {"queries": ["q1", "q2", "q3"]}
 
     note over U: original question always included<br/>fall back to original on parse failure

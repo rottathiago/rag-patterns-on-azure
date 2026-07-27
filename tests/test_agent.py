@@ -78,9 +78,8 @@ class TestAgentLoop:
         self, monkeypatch, scripted_llm, fake_message, fake_tool_call
     ) -> None:
         """
-        The assistant message carrying `tool_calls` MUST precede the `tool`
-        messages that answer it. Getting this wrong produces an opaque HTTP 400,
-        so it is worth an explicit test.
+        The function_call output item MUST precede the function_call_output item
+        that answers it. Getting this wrong produces an opaque HTTP 400.
         """
         llm = scripted_llm(
             [
@@ -96,10 +95,9 @@ class TestAgentLoop:
         second_call = llm.calls[1]["messages"]
         assert second_call[0]["role"] == "system"
         assert second_call[1]["role"] == "user"
-        assert second_call[2]["role"] == "assistant"
-        assert "tool_calls" in second_call[2]
-        assert second_call[3]["role"] == "tool"
-        assert second_call[3]["tool_call_id"] == "call_1"
+        assert second_call[2]["type"] == "function_call"
+        assert second_call[3]["type"] == "function_call_output"
+        assert second_call[3]["call_id"] == "call_1"
 
     def test_parallel_tool_calls_in_one_turn(
         self, monkeypatch, scripted_llm, fake_message, fake_tool_call
@@ -268,13 +266,15 @@ class TestSynthesis:
         assert "[S1]" in prompt
         assert "[S2]" in prompt
 
-    def test_temperature_is_zero(self, monkeypatch, scripted_llm, fake_message) -> None:
-        """Creativity in a grounded answer is just hallucination with a nicer name."""
+    def test_unsupported_sampling_parameters_are_omitted(
+        self, monkeypatch, scripted_llm, fake_message
+    ) -> None:
+        """GPT-5 models reject legacy temperature and top-p parameters."""
         llm = scripted_llm([fake_message(content="x [S1]")])
         monkeypatch.setattr("arag.answer.chat", llm)
 
         synthesize("q", [_result()])
-        assert llm.calls[0]["kwargs"]["temperature"] == 0.0
+        assert "temperature" not in llm.calls[0]["kwargs"]
 
 
 class TestAnswerCitations:

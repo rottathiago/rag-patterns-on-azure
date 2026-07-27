@@ -5,9 +5,10 @@ These six questions are not a random sample. Each one is engineered to break a
 specific retrieval strategy, so that running all four patterns over all six
 questions produces a matrix where the failures line up with the theory.
 
-Read `expected_winner` as "the simplest pattern that reliably answers this".
-That framing matters: the goal is not to prove the agent is best, it is to find
-the cheapest thing that works.
+`expected_winner` is the pattern each question was authored to demonstrate. It
+is a teaching hypothesis, not a runtime verdict. `arag compare` judges the actual
+answers and measured efficiency independently, so a simpler pattern can win when
+it succeeds on a particular run.
 """
 
 from __future__ import annotations
@@ -20,6 +21,7 @@ class TeachingQuestion:
     id: str
     text: str
     lesson: str
+    #: Authored teaching hypothesis. Never supplied to the runtime LLM judge.
     expected_winner: str
     #: Substrings that must appear in a correct answer. Used by `arag compare`
     #: for a fast, deterministic, model-free correctness signal.

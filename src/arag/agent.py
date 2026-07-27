@@ -19,8 +19,8 @@ run time, one step at a time:
     └──────────────────────────────────────────────┘
 
 This is "ReAct" — Reason + Act. There is no magic in it. It is a `while` loop
-around a chat completion, where the model's reply is either a tool request or a
-final answer.
+around model responses, where each reply is either a tool request or a final
+answer.
 
 What it buys you
 ----------------
@@ -155,7 +155,7 @@ def run_agent(
 
     tools.reset_tool_state()
 
-    messages: list[dict[str, Any]] = [
+    conversation: list[dict[str, Any]] = [
         {"role": "system", "content": system_prompt},
         {"role": "user", "content": question},
     ]
@@ -172,10 +172,9 @@ def run_agent(
             offer_tools = None if is_last else tools.REGISTRY.schemas()
 
             reply = chat(
-                messages,
+                conversation,
                 tools=offer_tools,
                 tool_choice="auto" if offer_tools else "none",
-                temperature=0.0,
                 usage=usage,
             )
 
@@ -195,18 +194,16 @@ def run_agent(
 
             # ── The model asked for one or more tools ──────────────────────
             #
-            # The assistant message carrying the tool calls MUST be appended
-            # before the tool results. The API requires every `tool` message to
-            # follow the assistant turn that requested it; omitting it produces
-            # a 400 that is genuinely confusing to debug.
-            messages.append(reply.message.model_dump(exclude_none=True))
+            # Responses API output items must precede their corresponding
+            # function_call_output items in the next request.
+            conversation.extend(reply.output_items)
 
             step = AgentStep(iteration=iteration, kind="tool_calls")
 
             for call in reply.tool_calls:
-                name = call.function.name
+                name = call.name
                 try:
-                    arguments = tools.parse_arguments(call.function.arguments)
+                    arguments = tools.parse_arguments(call.arguments)
                 except tools.ToolError as exc:
                     tool_result = tools.ToolResult(
                         name=name, arguments={}, output=str(exc), ok=False
@@ -233,11 +230,11 @@ def run_agent(
                         tool_result = tools.dispatch(name, arguments)
 
                 step.tool_results.append(tool_result)
-                messages.append(
+                conversation.append(
                     {
-                        "role": "tool",
-                        "tool_call_id": call.id,
-                        "content": tool_result.output,
+                        "type": "function_call_output",
+                        "call_id": call.call_id,
+                        "output": tool_result.output,
                     }
                 )
 

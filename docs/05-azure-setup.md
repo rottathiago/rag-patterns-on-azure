@@ -2,6 +2,8 @@
 
 _Practical provisioning guide with copy-pasteable `az` CLI commands. Covers Azure OpenAI, PostgreSQL with pgvector, Entra passwordless auth, Application Insights, and a troubleshooting table._
 
+> **Recommended automated path:** follow [End-to-End Azure Deployment and Testing](08-end-to-end-azure-testing.md). It creates a Foundry resource and project, model deployments, Entra-only PostgreSQL, monitoring, managed identity, least-privilege RBAC, and IP-restricted firewalls in one resource group. The commands below remain useful for understanding or troubleshooting individual resources, but they are not equivalent to the secured Foundry deployment.
+
 ---
 
 ## Prerequisites
@@ -53,12 +55,12 @@ az cognitiveservices account create \
 az cognitiveservices account deployment create \
   --name $AOAI_NAME \
   --resource-group $RESOURCE_GROUP \
-  --deployment-name gpt-4.1-mini \
-  --model-name gpt-4.1-mini \
-  --model-version "2025-04-14" \
+  --deployment-name gpt-5.4-mini \
+  --model-name gpt-5.4-mini \
+  --model-version "2026-03-17" \
   --model-format OpenAI \
-  --sku-capacity 50 \
-  --sku-name Standard
+  --sku-capacity 10 \
+  --sku-name GlobalStandard
 
 # Embedding model
 az cognitiveservices account deployment create \
@@ -68,8 +70,8 @@ az cognitiveservices account deployment create \
   --model-name text-embedding-3-small \
   --model-version "1" \
   --model-format OpenAI \
-  --sku-capacity 50 \
-  --sku-name Standard
+  --sku-capacity 10 \
+  --sku-name GlobalStandard
 ```
 
 Then fetch the endpoint and put it in `.env`:
@@ -84,7 +86,7 @@ az cognitiveservices account show \
 
 # In .env:
 # AZURE_OPENAI_ENDPOINT=https://aoai-agentic-retrieval.openai.azure.com
-# AZURE_OPENAI_CHAT_DEPLOYMENT=gpt-4.1-mini
+# AZURE_OPENAI_CHAT_DEPLOYMENT=gpt-5.4-mini
 # AZURE_OPENAI_EMBEDDING_DEPLOYMENT=text-embedding-3-small
 ```
 

@@ -91,8 +91,7 @@ def rewrite(question: str, *, max_queries: int = 3, usage: Usage | None = None) 
                     {"role": "system", "content": _REWRITE_SYSTEM},
                     {"role": "user", "content": question},
                 ],
-                temperature=0.0,
-                max_tokens=200,
+                max_output_tokens=500,
                 usage=usage,
             )
             payload = _extract_json(result.content)

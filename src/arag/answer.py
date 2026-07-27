@@ -7,8 +7,7 @@ three production requirements are enforced.
 1. Grounding
 ------------
 The model must answer *from the supplied sources*, not from what it happens to
-remember about banking. We say so explicitly, we fence the sources, and we keep
-temperature at 0.
+remember about banking. We say so explicitly and fence the sources.
 
 2. Citations
 ------------
@@ -135,7 +134,6 @@ def synthesize(
                     ),
                 },
             ],
-            temperature=0.0,
             usage=usage,
         )
 

@@ -65,7 +65,7 @@ Each row:
 
 - **A pattern passing every question is not the goal.** The goal is finding the *simplest* pattern that passes the questions your users actually ask. Compare the correctness column against the cost column.
 - **Q6 rewards abstention.** A pattern that "answers" it is hallucinating, which is worse than failing loudly. Naive keyword-overlap metrics would score that as a success — ours deliberately does not.
-- **`expected_winner` is the simplest sufficient pattern**, not the best-scoring one.
+- **`expected_winner` is an authored teaching hypothesis**, not the measured verdict. `arag compare` independently judges the actual answers, cost, latency, and LLM calls.
 
 ## Building your own question set
 

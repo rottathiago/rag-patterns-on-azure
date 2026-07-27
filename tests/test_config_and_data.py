@@ -20,9 +20,9 @@ from arag.telemetry import Usage
 
 class TestSettings:
     def test_endpoint_trailing_slash_is_stripped(self, monkeypatch) -> None:
-        monkeypatch.setenv("AZURE_OPENAI_ENDPOINT", "https://x.openai.azure.com/")
+        monkeypatch.setenv("AZURE_OPENAI_ENDPOINT", "https://x.services.ai.azure.com/")
         reset_settings_cache()
-        assert get_settings().azure_openai_endpoint == "https://x.openai.azure.com"
+        assert get_settings().azure_openai_endpoint == "https://x.services.ai.azure.com"
 
     def test_v1_base_url(self) -> None:
         assert get_settings().openai_base_url.endswith("/openai/v1/")
@@ -68,7 +68,7 @@ class TestValidationMessages:
 
     def test_placeholder_endpoint_is_rejected(self) -> None:
         settings = Settings(  # type: ignore[call-arg]
-            AZURE_OPENAI_ENDPOINT="https://YOUR-RESOURCE.openai.azure.com"
+            AZURE_OPENAI_ENDPOINT="https://YOUR-RESOURCE.services.ai.azure.com"
         )
         with pytest.raises(ConfigError, match="placeholder"):
             settings.require_openai()

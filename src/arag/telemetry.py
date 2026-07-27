@@ -129,19 +129,31 @@ class Usage:
     embedding_calls: int = 0
 
     def add_chat(self, raw_usage: Any) -> None:
-        """Absorb an OpenAI `response.usage` object from a chat completion."""
+        """Absorb usage from either the Responses or Chat Completions API."""
         self.llm_calls += 1
         if raw_usage is None:
             return
-        self.input_tokens += getattr(raw_usage, "prompt_tokens", 0) or 0
-        self.output_tokens += getattr(raw_usage, "completion_tokens", 0) or 0
+        self.input_tokens += (
+            getattr(raw_usage, "input_tokens", None)
+            or getattr(raw_usage, "prompt_tokens", 0)
+            or 0
+        )
+        self.output_tokens += (
+            getattr(raw_usage, "output_tokens", None)
+            or getattr(raw_usage, "completion_tokens", 0)
+            or 0
+        )
 
         # Cached input tokens are billed at a discount; reasoning tokens are
         # billed as output even though you never see them.
-        details = getattr(raw_usage, "prompt_tokens_details", None)
+        details = getattr(raw_usage, "input_tokens_details", None) or getattr(
+            raw_usage, "prompt_tokens_details", None
+        )
         if details is not None:
             self.cached_input_tokens += getattr(details, "cached_tokens", 0) or 0
-        out_details = getattr(raw_usage, "completion_tokens_details", None)
+        out_details = getattr(raw_usage, "output_tokens_details", None) or getattr(
+            raw_usage, "completion_tokens_details", None
+        )
         if out_details is not None:
             self.reasoning_tokens += getattr(out_details, "reasoning_tokens", 0) or 0
 

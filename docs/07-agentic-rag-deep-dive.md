@@ -36,7 +36,7 @@ stateDiagram-v2
 
 1. `is_last = iteration == max_iterations`. On the last iteration, `offer_tools = None`, which means the tool schemas are omitted from the request entirely. The model has no choice but to produce a final text answer.
 
-2. `azure_clients.chat(messages, tools=offer_tools, temperature=0.0)` — a single completion call. Temperature 0.0 throughout: you want the model to faithfully report what the sources say, not to be creative.
+2. `azure_clients.chat(conversation, tools=offer_tools)` — one call to the Foundry Responses API. GPT-5 sampling parameters such as `temperature` are intentionally omitted because the model does not support them.
 
 3. **If `reply.wants_tools` is `False`:** the model produced a final answer. Check for the `ABSTAIN_MARKER` prefix, set `result.answer`, and `break` out of the loop.
 
@@ -298,5 +298,7 @@ These extensions add machinery to the basic loop. Add them only when the basic l
 **When the extra machinery is not worth it.** The basic ReAct loop with well-designed tools answers the hardest questions in this repo (Q4, Q5) in 2–3 iterations. Before adding plan-and-execute or reflection, measure whether the basic loop actually fails on your questions. It usually does not.
 
 ---
+
+**Next:** [08 — End-to-End Azure Deployment and Testing](08-end-to-end-azure-testing.md)
 
 **Back to:** [../README.md](../README.md)

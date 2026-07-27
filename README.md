@@ -18,6 +18,7 @@ The goal is not to convince you that agents are best. It is to give you the judg
 - [Which one should you use?](#which-one-should-you-use)
 - [Reference architecture](#reference-architecture)
 - [Quickstart](#quickstart)
+- [End-to-end Azure guide](docs/08-end-to-end-azure-testing.md)
 - [The six teaching questions](#the-six-teaching-questions)
 - [Repository layout](#repository-layout)
 - [Production notes](#production-notes)
@@ -204,7 +205,7 @@ flowchart LR
 
     subgraph AzureAI["Azure OpenAI in Azure AI Foundry"]
         EMB["text-embedding-3-small<br/>_vectors_"]
-        CHAT["gpt-4.1-mini<br/>_reasoning + synthesis_"]
+        CHAT["gpt-5.4-mini<br/>_reasoning + synthesis_"]
         CF["Content filters<br/>_prompt shields_"]
     end
 
@@ -249,10 +250,12 @@ Full component and sequence diagrams: **[docs/02-reference-architecture.md](docs
 
 - Python 3.11+ and [uv](https://docs.astral.sh/uv/)
 - Docker (for local PostgreSQL)
-- An Azure OpenAI resource with a **chat** and an **embedding** deployment
+- A Microsoft Foundry resource with a **chat** and an **embedding** deployment
 - Azure CLI, logged in: `az login`
 
-You need the **Cognitive Services OpenAI User** role on the Azure OpenAI resource. This repo uses Entra ID, not API keys — see [docs/05-azure-setup.md](docs/05-azure-setup.md).
+For an automated Azure setup, use [`infra/README.md`](infra/README.md). It deploys the Foundry project, models, PostgreSQL, monitoring, identity, networking rules, and RBAC into one resource group.
+
+For the complete tested workflow—from authentication and deployment preview through custom questions and teardown—follow **[End-to-End Azure Deployment and Testing](docs/08-end-to-end-azure-testing.md)**.
 
 ### Five commands
 
@@ -390,6 +393,7 @@ The `docs/` folder carries the long-form material that would drown this README. 
 | **[05-azure-setup.md](docs/05-azure-setup.md)** | Provision Azure OpenAI, RBAC and pgvector |
 | **[06-production-checklist.md](docs/06-production-checklist.md)** | Harden this before shipping it |
 | **[07-agentic-rag-deep-dive.md](docs/07-agentic-rag-deep-dive.md)** | Go deeper on ReAct, tool schemas, failure modes, DIY vs managed |
+| **[08-end-to-end-azure-testing.md](docs/08-end-to-end-azure-testing.md)** | Deploy the full Azure environment and test every pattern end to end |
 
 ---
 

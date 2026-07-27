@@ -33,7 +33,7 @@ def _isolated_settings(monkeypatch: pytest.MonkeyPatch) -> None:
         if key.startswith(("AZURE_", "PG_", "APPLICATIONINSIGHTS", "RETRIEVAL_", "AGENT_")):
             monkeypatch.delenv(key, raising=False)
 
-    monkeypatch.setenv("AZURE_OPENAI_ENDPOINT", "https://unit-test.openai.azure.com")
+    monkeypatch.setenv("AZURE_OPENAI_ENDPOINT", "https://unit-test.services.ai.azure.com")
     monkeypatch.setenv("AZURE_OPENAI_CHAT_DEPLOYMENT", "test-chat")
     monkeypatch.setenv("AZURE_OPENAI_EMBEDDING_DEPLOYMENT", "test-embed")
     monkeypatch.setenv("EMBEDDING_DIMENSIONS", "1536")
@@ -56,9 +56,18 @@ def _isolated_settings(monkeypatch: pytest.MonkeyPatch) -> None:
 
 class FakeToolCall:
     def __init__(self, call_id: str, name: str, arguments: str) -> None:
-        self.id = call_id
+        self.call_id = call_id
         self.type = "function"
-        self.function = type("F", (), {"name": name, "arguments": arguments})()
+        self.name = name
+        self.arguments = arguments
+
+    def model_dump(self, exclude_none: bool = False) -> dict[str, Any]:
+        return {
+            "type": "function_call",
+            "call_id": self.call_id,
+            "name": self.name,
+            "arguments": self.arguments,
+        }
 
 
 class FakeMessage:
@@ -66,25 +75,6 @@ class FakeMessage:
         self.role = "assistant"
         self.content = content
         self.tool_calls = tool_calls
-
-    def model_dump(self, exclude_none: bool = False) -> dict[str, Any]:
-        data: dict[str, Any] = {"role": "assistant", "content": self.content}
-        if self.tool_calls:
-            data["tool_calls"] = [
-                {
-                    "id": call.id,
-                    "type": "function",
-                    "function": {
-                        "name": call.function.name,
-                        "arguments": call.function.arguments,
-                    },
-                }
-                for call in self.tool_calls
-            ]
-        if exclude_none:
-            data = {k: v for k, v in data.items() if v is not None}
-        return data
-
 
 class ScriptedLLM:
     """
@@ -107,9 +97,20 @@ class ScriptedLLM:
         message = self.script.pop(0) if self.script else FakeMessage(content="done")
 
         usage = Usage(input_tokens=100, output_tokens=20, llm_calls=1)
+        output_items = [call.model_dump(exclude_none=True) for call in message.tool_calls or []]
+        if message.content is not None:
+            output_items.append(
+                {
+                    "type": "message",
+                    "role": "assistant",
+                    "content": [{"type": "output_text", "text": message.content}],
+                }
+            )
         return ChatResult(
-            message=message,
-            finish_reason="tool_calls" if message.tool_calls else "stop",
+            content=message.content or "",
+            tool_calls=list(message.tool_calls or []),
+            output_items=output_items,
+            status="completed",
             usage=usage,
         )
 
