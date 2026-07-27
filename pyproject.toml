@@ -1,7 +1,7 @@
 [project]
-name = "agentic-retrieval"
+name = "rag-patterns-on-azure"
 version = "0.1.0"
-description = "Teaching repository: Naive RAG vs Agentic RAG on Azure (Azure OpenAI + PostgreSQL/pgvector)"
+description = "Teaching repository: four RAG patterns on Azure, from naive to agentic (Azure OpenAI + PostgreSQL/pgvector)"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [

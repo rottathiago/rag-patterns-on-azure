@@ -1,4 +1,4 @@
-# Agentic Retrieval on Azure
+# RAG Patterns on Azure
 
 > Four RAG patterns, one corpus, one set of models. Built so you can *see* where each one breaks.
 >
@@ -252,7 +252,7 @@ You need the **Cognitive Services OpenAI User** role on the Azure OpenAI resourc
 ### Five commands
 
 ```bash
-git clone <this repo> && cd agentic-retrieval
+git clone <this repo> && cd rag-patterns-on-azure
 uv sync --all-extras
 
 cp .env.example .env

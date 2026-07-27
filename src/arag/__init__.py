@@ -1,5 +1,5 @@
 """
-arag — Agentic Retrieval on Azure.
+arag — RAG Patterns on Azure.
 
 A teaching repository that implements four retrieval patterns over one corpus,
 one set of models, and one answer prompt, so the only variable is the retrieval

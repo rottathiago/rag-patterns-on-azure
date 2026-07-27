@@ -19,7 +19,7 @@ uv --version          # https://docs.astral.sh/uv/
 docker --version
 
 # Clone and install
-git clone <repo> && cd agentic-retrieval
+git clone <repo> && cd rag-patterns-on-azure
 uv sync --all-extras
 cp .env.example .env
 ```
