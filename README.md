@@ -302,11 +302,11 @@ The corpus is **Northwind Financial**, a fictional US bank: eight policy documen
 | | Question | Naive | Rewrite | Hybrid | Agentic | The lesson |
 | --- | --- | :---: | :---: | :---: | :---: | --- |
 | **Q1** | What is the overdraft fee? | ✅ | ✅ | ✅ | ✅ | **Don't over-engineer.** One fact, one passage. The agent costs 4x more to reach the same answer. |
-| **Q2** | Do you charge if I want to send money abroad? | ❌ | ✅ | ✅ | ✅ | **Vocabulary gap.** Docs say *"outbound remittance"*; users don't. Query rewriting bridges it. |
-| **Q3** | What is the purchase APR on `PLAT-RW-24`? | ❌ | ❌ | ✅ | ✅ | **Exact identifiers don't embed.** Keyword search finds it instantly. This is why hybrid exists. |
-| **Q4** | 12-month or 60-month CD, and interest on $25,000? | ❌ | ❌ | ❌ | ✅ | **Multi-hop + SQL + math.** The answer isn't in any document — it must be computed. |
-| **Q5** | CUST-4471's June overdraft fees — refund eligible? | ❌ | ❌ | ❌ | ✅ | **Prose + rows.** Policy in a document, facts in a table. The shape of most enterprise questions. |
-| **Q6** | What is the crypto custody policy? | ⚠️ | ⚠️ | ⚠️ | ✅ | **Knowing when to say "I don't know".** Nothing in the corpus. Fixed pipelines invent a policy anyway. |
+| **Q2** | Someone made a $500 charge on my debit card I didn't authorize — what do I do and by when? | ❌ | ✅ | ✅ | ✅ | **Vocabulary gap that survives strong embeddings.** Docs speak in *Regulation E* and *unauthorized electronic funds transfer*; users don't. Rewriting bridges it. |
+| **Q3** | There's a $35 charge labeled `NSF-RTN` on my statement — what is that? | ❌ | ❌ | ✅ | ✅ | **Exact identifiers in a dense reference table.** The code only appears in a fee-code registry with no surrounding prose — the archetype hybrid was built for. |
+| **Q4** | Should I lock $25k in a 5-year CD or do 12 months? Ballpark the earnings. | ❌ | ❌ | ❌ | ✅ | **Multi-hop + SQL + math.** Two current rates from the rates table, comparison, arithmetic. Naive quotes the stale printed table. |
+| **Q5** | Pull up CUST-4471 — three overdrafts last month, are they in scope for a courtesy refund? | ❌ | ❌ | ❌ | ✅ | **Prose ⋈ rows + arithmetic.** Policy in a document, facts in a table. The shape of most enterprise questions. |
+| **Q6** | Do you offer a Roth IRA or any retirement accounts? | ⚠️ | ⚠️ | ⚠️ | ✅ | **Plausible-adjacent out-of-corpus.** Similarity to checking/savings/CD passages is high enough to defeat a naive threshold. Only reasoning about product-category boundaries saves you. |
 
 ⚠️ = produces a confident, fabricated answer. That is worse than failing.
 

@@ -236,9 +236,9 @@ This is a simple fact that vector retrieval should find directly.
 uv run arag ask Q2 --pattern rewrite
 ```
 
-Question: *Do you charge anything if I want to send money abroad?*
+Question: *Someone made a $500 charge on my debit card at a gas station in another state — I've never been there. What do I need to do and by when?*
 
-This tests the vocabulary gap between user language and formal banking terminology.
+This tests the vocabulary gap between plain-English fraud reports and the formal regulatory language (`Regulation E`, `unauthorized electronic funds transfer`) used in the policy document.
 
 ### Hybrid vector and keyword retrieval
 
@@ -246,9 +246,9 @@ This tests the vocabulary gap between user language and formal banking terminolo
 uv run arag ask Q3 --pattern hybrid
 ```
 
-Question: *What is the purchase APR on PLAT-RW-24?*
+Question: *I just got my statement and there's a $35 charge labeled 'NSF-RTN'. What is that and can I get it removed?*
 
-This tests exact identifier matching, where keyword retrieval is more reliable than embeddings.
+This tests exact identifier matching for a statement code that lives only inside a dense fee-code registry — precisely the scenario where keyword retrieval is more reliable than embeddings.
 
 ### Agentic multi-step retrieval
 
@@ -256,7 +256,7 @@ This tests exact identifier matching, where keyword retrieval is more reliable t
 uv run arag ask Q4 --pattern agentic
 ```
 
-This compares two CD rates and calls the calculator to compute simple interest.
+This compares two current CD rates (looked up from the rates table, not the stale printed schedule) and calls the calculator to ballpark the earnings.
 
 ```bash
 uv run arag ask Q5 --pattern agentic
@@ -268,7 +268,7 @@ This combines policy documents, customer transactions, and arithmetic.
 uv run arag ask Q6 --pattern agentic
 ```
 
-This tests correct abstention when the corpus has no cryptocurrency custody policy.
+This tests correct abstention on a plausible-adjacent out-of-corpus question — retirement accounts are conceptually close to the savings/CD products the corpus does describe, so a similarity threshold alone is not enough.
 
 ---
 

@@ -52,8 +52,8 @@ Each row:
 ```json
 {
   "id": "Q4",
-  "query": "Which pays more, the 12-month or the 60-month CD, ...",
-  "ground_truth": "The 12-month CD (CD-12) pays more: 4.60% APY versus 4.15% ...",
+  "query": "If I put $25,000 into a CD, am I better off locking it up for five years or just doing 12 months?...",
+  "ground_truth": "The 12-month CD (CD-12) currently pays 4.60% APY; the 60-month CD (CD-60) pays 4.15% APY...",
   "must_contain": ["4.60", "4.15"],
   "expect_abstention": false,
   "expected_winner": "agentic",

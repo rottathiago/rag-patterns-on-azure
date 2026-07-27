@@ -108,3 +108,29 @@ If the accrued interest in the account is insufficient to satisfy the penalty, t
 ## 9. Fee Dispute and Waiver Requests
 
 Customers who believe a fee has been assessed in error should contact Northwind Financial Customer Service within **60 days of the statement date** on which the fee appears. Courtesy waivers of overdraft fees are governed exclusively by the Northwind Financial Overdraft Policy and its Courtesy Refund provisions. Northwind Financial does not guarantee the waiver of any fee outside the terms described in the applicable policy document.
+
+---
+
+## 10. Statement Code Reference
+
+Fees and adjustments appearing on customer account statements are identified by a short **statement code** in the transaction description field. Codes are stable across statement cycles and are provided to assist customers, contact-center representatives, and account-reconciliation systems in identifying the underlying charge. Statement codes do not appear in the narrative sections of this schedule; the definitive description of each fee and its assessment rules is located in the section referenced below.
+
+| Statement Code | Description | Amount | See Section |
+|---|---|---|---|
+| OD-ITEM | Overdraft item fee | $35.00 | §3.1 |
+| NSF-RTN | Non-sufficient funds returned-item fee | $35.00 | §3.2 |
+| ATM-OON | Out-of-network ATM surcharge | $3.50 | §4 |
+| WIRE-DOM-OUT | Outbound domestic wire transfer fee | $30.00 | §6 |
+| WIRE-INT-OUT | Outbound international wire transfer fee | $45.00 | §6 |
+| WIRE-IN | Incoming wire receipt fee | $15.00 | §6 |
+| ACH-SDY | Same-day ACH origination fee (personal) | $5.00 | Payments Policy §2.2 |
+| STOP-PAY | Stop payment order fee | $32.00 | §5 |
+| PAPER-STMT | Paper statement fee | $3.00 | §5 |
+| RET-DEP-ITEM | Returned deposit item fee | $12.00 | §5 |
+| EXC-WD | Excess withdrawal fee (savings/MMA) | $10.00 | §5 |
+| DORMANT | Dormancy fee | $5.00 | §5 |
+| CC-LATE | Credit card late payment fee | $40.00 | §7 |
+| CC-RET-PMT | Credit card returned payment fee | $29.00 | §7 |
+| CD-EWP | CD early withdrawal penalty | Varies | §8 |
+
+Customers who see a statement code they do not recognise should refer to this table first and, if further clarification is required, contact Northwind Financial Customer Service. Removal or waiver of an itemised fee is not automatic; refer to the referenced section (or, for overdraft-related items, the Northwind Financial Overdraft Policy) for the applicable dispute and courtesy-refund provisions.

@@ -19,10 +19,10 @@ The overriding principle: **use the simplest thing that answers your users' ques
 **What it is good at.** Any question that is answered by a single prose passage phrased in vocabulary similar to the question. Q1 ("what is the overdraft fee?") is the canonical example: one fact, one passage, the user's words match the document's words closely enough. Naive RAG answers it correctly, and an agent answering the same question costs 4–6× more and takes 5–8× longer to reach the same answer. That is real waste.
 
 **What it fails at.** Everything in this repo's Q2–Q6:
-- Questions where user vocabulary diverges from document vocabulary (Q2 — "send money abroad" vs "outbound remittance").
-- Questions containing exact identifiers that embed poorly (Q3 — product code `PLAT-RW-24`).
+- Questions where user vocabulary diverges from document vocabulary (Q2 — a plain-English fraud report vs. the corpus's `Regulation E` / `unauthorized electronic funds transfer` jargon).
+- Questions containing exact identifiers that embed poorly (Q3 — the `NSF-RTN` statement code appearing only inside a dense fee-code registry).
 - Questions requiring more than one retrieval step or arithmetic (Q4, Q5).
-- Out-of-corpus questions (Q6) — it returns something plausible and wrong.
+- Out-of-corpus questions where the topic is plausibly adjacent to what the corpus does cover (Q6 — retirement accounts vs. savings/CD).
 
 **Cost and latency.** 1 embedding call + 1 chat call. Latency typically 0.5–1.5s. Cheapest pattern by a significant margin.
 
@@ -44,11 +44,11 @@ The overriding principle: **use the simplest thing that answers your users' ques
 
 **How it works.** Before retrieval, a small LLM call expands the original question into three search queries: the original restated with key nouns, a version using formal financial-services vocabulary, and a third that covers a different angle (product code, policy name, or the second half of a compound question). All three queries are searched independently; results are fused with RRF. The original question is always included, so if the rewriter misbehaves, the pipeline degrades to naive RAG rather than breaking.
 
-**What it is good at.** Vocabulary gaps — the core failure mode of naive RAG on enterprise corpora. The reason is simple: if the corpus uses "outbound remittance" and the user says "send money abroad", the rewriter produces "outbound remittance cross-border funds transfer" as one of its queries, and that query lands exactly where the relevant passage is. Q2 is fixed with this one extra call.
+**What it is good at.** Vocabulary gaps — the core failure mode of naive RAG on enterprise corpora, and one that persists even with strong general-purpose embeddings when the corpus is written in regulatory or legal register. If the corpus speaks in `Regulation E` and `unauthorized electronic funds transfer` and the user says "someone made a charge I didn't authorize", the rewriter produces `unauthorized debit card Regulation E dispute deadline liability limits` as one of its queries and that query lands exactly where the relevant passage is. Q2 is fixed with this one extra call.
 
 Compound questions also improve: a question asking about "fees and limits for wire transfers" naturally splits into two targeted queries, so the fixed top-k budget is not monopolised by one half.
 
-**What it fails at.** Exact identifiers. If the question contains `PLAT-RW-24`, the rewriter may or may not include it verbatim in the expanded queries, but the problem is in the embedding step — the expanded query embedding is still not reliably close to the passage that mentions the product code. Q3 remains a failure.
+**What it fails at.** Exact identifiers embedded in dense reference tables. If the question contains `NSF-RTN` (Q3's statement code), the rewriter may include it verbatim in the expanded queries, but the problem is in the embedding step — the raw code has no useful neighbours in vector space, and no amount of expansion around it changes that. Q3 remains a failure.
 
 The rewriter can also drift: "overdraft fee" expanded to "bank service charges" is broader, not better, and can surface less relevant content. `rewrite.py` mitigates this by always keeping the original query and capping expansions at three.
 
@@ -72,7 +72,7 @@ The rewriter can also drift: "overdraft fee" expanded to "bank service charges" 
 
 The RRF formula is `1 / (60 + rank)`, summed across all lists that contain the chunk. A chunk ranked 2nd by both vector and keyword scores higher than a chunk ranked 1st by only one. This rewards corroboration.
 
-**What it is good at.** Everything naive RAG handles, plus exact identifiers. `PLAT-RW-24` is a meaningless token sequence to an embedding model, but `websearch_to_tsquery` finds it instantly. Hybrid is the production default for any corpus containing product codes, SKUs, error codes, regulation names, or any term the user must spell correctly.
+**What it is good at.** Everything naive RAG handles, plus exact identifiers that live in reference tables. `NSF-RTN` is a meaningless token sequence to an embedding model, but `websearch_to_tsquery` finds it instantly. Hybrid is the production default for any corpus containing product codes, SKUs, error codes, regulation names, statement codes, or any term the user must spell correctly.
 
 **What it fails at.** Multi-step questions and questions requiring computation or data from relational tables. Like naive RAG, it runs one retrieval and produces one synthesis. Q4 and Q5 both require actions hybrid cannot take.
 
@@ -95,7 +95,7 @@ The RRF formula is `1 / (60 + rank)`, summed across all lists that contain the c
 
 The tools available are: `search_policies` (hybrid search over documents), `get_product`, `query_rates`, `query_fees`, `query_transactions`, `compare_products`, and `calculate`. Each is a named question with typed parameters — there is no `run_sql` tool, by design.
 
-**What it is good at.** Multi-hop questions, mixed-source questions (prose + structured data + arithmetic), and out-of-corpus questions. The model decides at run time whether to search for policy text, look up a rate in the rates table, query a customer's transactions, and calculate a total. No fixed pipeline can do all three in one shot. The agent also produces honest abstention for Q6: after a few genuine searches that return nothing, it concludes the corpus does not cover the topic and says so.
+**What it is good at.** Multi-hop questions, mixed-source questions (prose + structured data + arithmetic), and plausible-adjacent out-of-corpus questions. The model decides at run time whether to search for policy text, look up a rate in the rates table, query a customer's transactions, and calculate a total. No fixed pipeline can do all three in one shot. The agent also produces honest abstention for Q6: after a couple of tool calls that return only adjacent-but-not-matching products (savings, CD, MMA — not retirement), it concludes the corpus does not cover the topic and says so. A retrieval-only pattern with a similarity threshold cannot make that call, because the adjacent passages score highly enough to defeat the threshold.
 
 **What it fails at.** It is worse than naive RAG for single-fact lookups in terms of cost and latency. It is non-deterministic — same question, slightly different tool sequence on different runs. It introduces new failure modes (see `docs/07-agentic-rag-deep-dive.md`).
 
@@ -160,8 +160,8 @@ HNSW and IVFFlat trade recall for speed. For a 500-row corpus, exact search is f
 **4. Agentic RAG for single-fact lookups.**
 Q1 ("what is the overdraft fee?") is answered correctly and cheaply by naive RAG. Running an agent on it costs 4–6× more and takes 5–8× longer to reach the same answer. The overhead is a real cost, not a footnote.
 
-**5. No abstention path.**
-Without a similarity threshold and an explicit abstention instruction, the model answers every question, even out-of-corpus ones. In a regulated context this is worse than failing loudly — a hallucinated policy is a compliance incident. Q6 demonstrates this directly.
+**5. No abstention path — and no reasoning about *category boundaries*.**
+Without a similarity threshold and an explicit abstention instruction, the model answers every question, even out-of-corpus ones. In a regulated context this is worse than failing loudly — a hallucinated policy is a compliance incident. Q6 demonstrates this: the topic (a Roth IRA) is conceptually close enough to savings and CD passages that the similarity threshold does not trip, so a pattern that relies on the threshold alone still weaves the adjacent product terms into a confident, invented policy.
 
 **6. No evaluation set.**
 Without a fixed question set and a baseline score, every change is tuned by intuition. You cannot tell whether a new chunk size helped or hurt. `arag eval` exists to make this concrete — but only if you run it before and after every change.

@@ -91,7 +91,7 @@ The `text_rank` and `vector_rank` columns are returned to the caller and are sho
 
 ## Pattern 04 — Agentic RAG
 
-This is the most important diagram in the repository. It shows a realistic multi-step trace for Q5: "Customer CUST-4471 was charged overdraft fees in June 2026 — how many, how much, and are they eligible for a courtesy refund?"
+This is the most important diagram in the repository. It shows a realistic multi-step trace for Q5, phrased as an ops-user resolving a customer question: "Pull up CUST-4471 — they got hit with overdraft fees three days in a row last month. How many, how much total, and are they in scope for a courtesy refund?"
 
 ```mermaid
 sequenceDiagram

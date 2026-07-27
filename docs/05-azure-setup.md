@@ -406,7 +406,7 @@ uv sync --extra search
 | **Empty retrieval results after ingest** | Ingest ran but no chunks were indexed, or similarity threshold too high | Run `arag doctor` to check row counts. If `chunks=0`, run `arag ingest`. If chunks exist but retrieval is empty, lower `DEFAULT_MIN_SIMILARITY` in `retrieval/vector.py` experimentally and re-evaluate. |
 | **Entra token expired mid-session (Azure PostgreSQL)** | Token is short-lived (~1 hour); long-lived pools reuse it | Use `azure-postgresql-auth[psycopg3]`'s `EntraConnection` which refreshes the token transparently (`uv sync --extra azure-db`). |
 | **`arag ingest` re-embeds everything on second run** | `ENABLE_EMBEDDING_CACHE=false`, or cache directory missing | Ensure `ENABLE_EMBEDDING_CACHE=true` in `.env`. The cache lives in `.arag_cache/` in the repo root. |
-| **Agent never abstracts; hallucinates on Q6** | Similarity threshold too low, or abstention instruction removed from system prompt | Check `DEFAULT_MIN_SIMILARITY` in `retrieval/vector.py`. Ensure `answer.py:SYSTEM_PROMPT` and `agent.py:SYSTEM_PROMPT` both contain the `INSUFFICIENT_CONTEXT` instruction. |
+| **Agent never abstracts; hallucinates on Q6** | Similarity threshold too low, or abstention instruction removed from system prompt. Note that Q6 (a plausible-adjacent out-of-corpus question) will still trip a similarity threshold alone — the passages retrieved from savings/CD chunks score above 0.22 — so an agent loop that observes empty tool results and reasons about product-category boundaries is the reliable fix. | Check `DEFAULT_MIN_SIMILARITY` in `retrieval/vector.py`. Ensure `answer.py:SYSTEM_PROMPT` and `agent.py:SYSTEM_PROMPT` both contain the `INSUFFICIENT_CONTEXT` instruction. |
 
 ---
 

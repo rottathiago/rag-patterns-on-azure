@@ -47,7 +47,7 @@ The retrieval code in `src/arag/retrieval/vector.py` then converts to similarity
 1 - (c.embedding <=> %(query_vector)s) AS similarity
 ```
 
-The default minimum similarity threshold in `vector.py` is **0.22**. Below that the result is treated as "found nothing useful" and discarded before the model is called. Without this gate, every question gets an answer — because vector search always returns its top-k regardless of whether any of them are relevant — and questions about topics the corpus has never heard of get confident, fabricated responses. Q6 in this repo (crypto custody policy) exists entirely to demonstrate that failure mode.
+The default minimum similarity threshold in `vector.py` is **0.22**. Below that the result is treated as "found nothing useful" and discarded before the model is called. Without this gate, every question gets an answer — because vector search always returns its top-k regardless of whether any of them are relevant — and questions about topics the corpus has never heard of get confident, fabricated responses. Q6 in this repo (a plausible-adjacent out-of-corpus question about retirement accounts) exists partly to demonstrate that failure mode — and also to show that the threshold alone is not enough when the out-of-corpus topic is conceptually near products the corpus does cover.
 
 ---
 
@@ -127,7 +127,7 @@ In practice, k=5 is a reasonable default for a corpus this size. For a much larg
 
 In `answer.py`, the synthesis prompt instructs the model to mark every factual claim with a numbered source reference (`[S1]`, `[S2]`, etc.), quote figures exactly as written in the source, and refuse to use outside knowledge. The `Answer` dataclass tracks which source indices were actually cited, and `is_grounded` returns `False` if a non-abstaining answer contains no citations at all.
 
-**Abstention** is the other half of the same concern. Vector search always returns k results. Ask about a topic absent from the corpus — say, cryptocurrency custody — and you still get five passages about banking topics that happen to have the lowest cosine distance to your query. A helpful model will then synthesise a confident, fluent, entirely invented answer from them.
+**Abstention** is the other half of the same concern. Vector search always returns k results. Ask about a topic absent from the corpus — say, retirement accounts in a bank whose docs only cover checking, savings and CDs — and you still get five passages about *adjacent* banking topics that happen to have the lowest cosine distance to your query. A helpful model will then synthesise a confident, fluent, entirely invented answer from them.
 
 The repo defends against this in two layers:
 
@@ -142,15 +142,15 @@ The `ABSTAIN_MARKER = "INSUFFICIENT_CONTEXT"` constant in `answer.py` is what bo
 
 Embeddings work by comparing meaning. They fail when the user's vocabulary and the corpus's vocabulary are so different that their embeddings do not end up near each other — even if they refer to the same thing.
 
-The clearest example in this corpus is Q2: a user asks "do you charge anything if I want to send money abroad?" The policy document (`payments-and-transfers.md`) uses the phrase "outbound remittance" and "cross-border funds transfer" throughout. The everyday phrase and the formal phrase mean the same thing but share no significant words, and their embeddings may be far enough apart that the relevant passage ranks outside the top 5.
+The clearest example in this corpus is Q2: a user asks "someone made a $500 charge on my debit card at a gas station in another state — I've never been there. What do I need to do and by when?" The relevant policy (`card-disputes.md`) speaks exclusively in regulatory register — "Regulation E", "unauthorized electronic funds transfer", "cardholder liability", "error resolution rights", "provisional credit". The everyday phrase and the formal phrase mean the same thing but share no significant words, and their embeddings can be far enough apart that the passage carrying the reporting deadlines and liability tiers ranks below the more generic "how to initiate a dispute" section.
 
 The fix in Pattern 02 (query rewriting) is to run one small LLM call before retrieval that expands the original question into several versions spanning everyday and domain vocabulary:
 
 ```
-"send money abroad"
-  -> "international wire transfer fee"
-  -> "outbound remittance cross-border funds transfer"
-  -> "foreign currency payment SWIFT correspondent"
+"someone made a charge on my card I didn't authorize"
+  -> "unauthorized debit card transaction dispute deadline"
+  -> "Regulation E unauthorized electronic funds transfer liability limits"
+  -> "cardholder error resolution rights provisional credit"
 ```
 
 Searching all three and fusing the results with RRF dramatically improves recall for vocabulary-gap questions. The implementation is in `src/arag/retrieval/rewrite.py`.

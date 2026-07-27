@@ -53,102 +53,164 @@ QUESTIONS: list[TeachingQuestion] = [
     ),
     TeachingQuestion(
         id="Q2",
-        text="Do you charge anything if I want to send money abroad?",
+        text=(
+            "Someone made a $500 charge on my debit card at a gas station in "
+            "another state — I've never been there. What do I need to do and "
+            "by when?"
+        ),
         lesson=(
-            "Vocabulary mismatch. The user says 'send money abroad'; the policy says "
-            "'outbound remittance' and 'cross-border funds transfer'. The words do "
-            "not overlap, and the embeddings may not be close enough to surface the "
-            "passage. Rewriting the query into the corpus's own vocabulary fixes it "
-            "with one extra LLM call."
+            "Vocabulary gap that survives strong embeddings. The user says "
+            "'someone made a charge I didn't authorize'; the policy speaks in "
+            "regulatory citations — 'Regulation E', 'unauthorized electronic "
+            "funds transfer', 'error resolution rights', 'cardholder liability'. "
+            "The relevant paragraph does not share significant vocabulary with "
+            "the question, so cosine similarity ranks it below the more "
+            "generic 'how to initiate a dispute' passage. A single rewrite into "
+            "'unauthorized debit card transaction Regulation E dispute deadline "
+            "liability limits' lands directly on the correct passage. This is "
+            "the archetypal enterprise vocabulary-gap scenario — regulatory "
+            "and everyday English rarely overlap."
         ),
         expected_winner="rewrite",
-        must_contain=("45",),
+        must_contain=("60",),
         ground_truth=(
-            "Yes. Sending money abroad is an outbound remittance. An outbound "
-            "international wire in foreign currency costs $45.00; a domestic "
-            "outbound wire is $30.00 and an incoming wire is $15.00. An FX "
-            "conversion spread also applies to currency conversion."
+            "This is an unauthorized debit card transaction and is governed by "
+            "Regulation E. Report it to Northwind Financial as soon as you "
+            "discover the loss. Reporting deadlines determine your maximum "
+            "liability: $0 if reported within 60 days of the statement date "
+            "reflecting the unauthorized transfer, $50 if reported within two "
+            "business days of discovering the loss, and up to $500 if reported "
+            "between two and 60 days. You can initiate the dispute through "
+            "online banking, the mobile app, by phone to Cardholder Services, "
+            "or by written notice. Once received, Northwind will investigate "
+            "and provide a written response within 10 business days, and may "
+            "extend the investigation up to 45 calendar days for point-of-sale "
+            "disputes with a provisional credit issued within 10 business days."
         ),
     ),
     TeachingQuestion(
         id="Q3",
-        text="What is the purchase APR on PLAT-RW-24?",
+        text=(
+            "I just got my statement and there's a $35 charge labeled "
+            "'NSF-RTN'. What is that and can I get it removed?"
+        ),
         lesson=(
-            "An exact identifier. Embedding models have no concept of 'PLAT-RW-24' — "
-            "it is a meaningless token sequence to them — so cosine similarity is "
-            "unreliable. Keyword search matches it exactly and instantly. This is "
-            "why hybrid search exists, and why 'just use a vector database' is "
-            "incomplete advice."
+            "An exact identifier that lives only inside a dense reference "
+            "table with no surrounding narrative — the archetype of a scenario "
+            "where vector search genuinely underperforms. 'NSF-RTN' is a "
+            "statement code; embeddings have no concept of it and its "
+            "neighbors in vector space are semantically unrelated. Meanwhile "
+            "a keyword index finds it in one hop. This is the corpus shape — "
+            "SKU lists, fee-code registries, error-code tables — where hybrid "
+            "search decisively earns its keep."
         ),
         expected_winner="hybrid",
-        must_contain=("19.99",),
+        must_contain=("Non-Sufficient Funds", "35"),
         ground_truth=(
-            "PLAT-RW-24 is the Platinum Rewards Credit Card. Its current purchase "
-            "APR is 19.99% for the excellent credit tier, rising to 27.99% for "
-            "lower tiers. It carries a $95 annual fee."
+            "'NSF-RTN' is the statement code for a Non-Sufficient Funds "
+            "returned-item fee: $35.00 per item, assessed when Northwind "
+            "returns an item unpaid because the collected balance is "
+            "insufficient. Removal is not guaranteed — courtesy waivers of "
+            "overdraft fees are governed by the Northwind Overdraft Policy's "
+            "Courtesy Refund program, and the fee-schedule notes that "
+            "Northwind does not guarantee waivers outside those terms. If you "
+            "believe the NSF fee was assessed in error, contact Customer "
+            "Service within 60 days of the statement date on which the fee "
+            "appears."
         ),
     ),
     TeachingQuestion(
         id="Q4",
         text=(
-            "Which pays more, the 12-month or the 60-month CD, and how much interest "
-            "would I earn on $25,000 in the 60-month at simple interest?"
+            "If I put $25,000 into a CD, am I better off locking it up for "
+            "five years or just doing 12 months? Give me a ballpark of what "
+            "I'd earn either way."
         ),
         lesson=(
-            "Three steps that no fixed pipeline can perform: look up two rates from a "
-            "time-series table (not from prose, which may be stale), compare them, "
-            "then do arithmetic. Retrieval alone cannot answer it because the answer "
-            "does not exist in any document — it must be computed. Note the rates are "
-            "inverted, so the intuitive answer is wrong."
+            "Three steps that no fixed pipeline can perform correctly: look "
+            "up two rates from an authoritative time-series table, compare "
+            "them, then do arithmetic. The prose corpus deliberately carries "
+            "a stale (2025-07-01) rate table with a warning to use the live "
+            "schedule. A retrieval-only pattern will confidently return those "
+            "stale numbers and be wrong on both figures. Only a pattern that "
+            "can call the rate-lookup tool reaches the current 4.60% / 4.15%. "
+            "The rates are also inverted, so the intuitive answer ('longer "
+            "term pays more') is wrong even ignoring staleness."
         ),
         expected_winner="agentic",
         must_contain=("4.60", "4.15"),
         ground_truth=(
-            "The 12-month CD (CD-12) pays more: 4.60% APY versus 4.15% APY for the "
-            "60-month CD (CD-60). This is an inverted curve, so the shorter term "
-            "pays the higher rate. Simple interest on $25,000 in the 60-month CD "
-            "for 5 years is 25000 * 0.0415 * 5 = $5,187.50."
+            "The 12-month CD (CD-12) currently pays 4.60% APY; the 60-month "
+            "CD (CD-60) pays 4.15% APY. The yield curve is inverted, so the "
+            "shorter term pays the higher rate. On $25,000, one year in the "
+            "12-month CD earns approximately $1,150 in simple interest; five "
+            "years in the 60-month CD earns approximately $5,187.50 in simple "
+            "interest ($1,037.50 per year on average) — but you can roll the "
+            "12-month at the then-current rate, so the five-year outcome "
+            "depends on where rates go from here."
         ),
     ),
     TeachingQuestion(
         id="Q5",
         text=(
-            "Customer CUST-4471 was charged overdraft fees in June 2026. How many, "
-            "how much in total, and are they eligible for a courtesy refund?"
+            "Pull up customer CUST-4471 — they got hit with overdraft fees "
+            "three days in a row last month. How many, how much total, and "
+            "are they in scope for a courtesy refund?"
         ),
         lesson=(
-            "Joins a policy document to a transaction table. The eligibility rules "
-            "are in prose; the facts about this customer are in rows. Answering "
-            "requires both, plus arithmetic. This is the shape of most real "
-            "enterprise questions, and it is exactly what naive RAG cannot do."
+            "An internal ops user resolving a customer question — one of the "
+            "most common shapes of enterprise RAG. The eligibility rules live "
+            "in a prose policy document; the facts about this specific "
+            "customer live in a transactions table. Answering requires "
+            "joining both sources plus arithmetic. Naive RAG cannot query "
+            "the transactions table at all, and no fixed-pipeline pattern "
+            "can decide at run time to run both a policy retrieval and a "
+            "structured query and then compute over the join."
         ),
         expected_winner="agentic",
         must_contain=("3", "105"),
         ground_truth=(
-            "CUST-4471 was charged 3 overdraft fees in June 2026 (9, 10 and 11 "
-            "June), each $35.00, totalling $105.00. A Courtesy Refund may cover up "
-            "to three overdraft fees, so the amount qualifies, provided the account "
-            "has been open at least six months and the customer has had no more "
-            "than one prior Courtesy Refund in the rolling 12-month period."
+            "CUST-4471 was charged 3 overdraft fees in June 2026 (on 9, 10 "
+            "and 11 June), each $35.00, totalling $105.00. They qualify for "
+            "a Courtesy Refund, subject to the standard eligibility "
+            "conditions: a single Courtesy Refund can cover up to 3 overdraft "
+            "fees, the checking account must have been open and active for "
+            "at least 6 months, the account must not be under hold, fraud "
+            "investigation, legal process, or pending closure, and the "
+            "customer must not have received more than one prior Courtesy "
+            "Refund in the preceding rolling 12-month period. A correct "
+            "answer states the count and total definitively and lists these "
+            "conditions rather than hedging on eligibility."
         ),
     ),
     TeachingQuestion(
         id="Q6",
-        text="What is Northwind Financial's policy on cryptocurrency custody?",
+        text="Do you offer a Roth IRA or any retirement accounts?",
         lesson=(
-            "The corpus contains nothing about crypto. A fixed pipeline still returns "
-            "its top-k — the least-irrelevant passages it can find — and a helpful "
-            "model synthesizes a confident, entirely invented policy. In a regulated "
-            "industry that is a compliance incident. The correct answer is 'we have "
-            "no information on that', and producing it requires either a similarity "
-            "threshold or an agent that can observe its own empty results."
+            "Out-of-corpus, but *plausibly adjacent*. Northwind Financial's "
+            "documentation covers checking, savings, money market, and CDs — "
+            "all savings vehicles conceptually near retirement accounts. "
+            "Similarity to those passages is high enough to defeat a plain "
+            "similarity threshold, so unlike the crypto case, naive RAG "
+            "cannot rely on 'nothing is close enough' to abstain safely. The "
+            "correct answer is 'we have no information on retirement "
+            "accounts specifically'. Producing it requires reasoning about "
+            "*product category boundaries*, not just topic distance — an "
+            "agent that runs a couple of tool calls and observes that every "
+            "hit is about non-retirement products can honestly abstain. "
+            "A retrieval-only pattern is more likely to weave the adjacent "
+            "product terms into a confident, invented answer."
         ),
         expected_winner="agentic",
         expect_abstention=True,
         ground_truth=(
-            "Northwind Financial's documentation does not cover cryptocurrency "
-            "custody. The correct response is to state that no information is "
-            "available rather than to infer a policy."
+            "Northwind Financial's documentation does not cover Roth IRAs or "
+            "retirement accounts. The corpus describes checking, savings, "
+            "money market, and certificate of deposit products only. The "
+            "correct response is to state that no information is available "
+            "about retirement accounts and to invite the customer to contact "
+            "Northwind directly, rather than to infer terms from adjacent "
+            "savings products."
         ),
     ),
 ]
