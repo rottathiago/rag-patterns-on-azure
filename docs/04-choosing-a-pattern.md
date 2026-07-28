@@ -130,6 +130,32 @@ The tools available are: `search_policies` (hybrid search over documents), `get_
 
 ---
 
+## How these patterns map to Azure AI Foundry IQ
+
+Foundry IQ is Azure AI Foundry's managed knowledge / retrieval layer for the Agent Service. It is not a separate pattern — it is a managed implementation of most of what patterns 01–03 (and parts of 04–05) do by hand. The value of studying the patterns in this repo is that you can see what Foundry IQ is doing on your behalf, decide when the managed version is enough, and know exactly what to reach for when it is not.
+
+| Pattern | What this repo does | Foundry IQ equivalent | Gap |
+|---|---|---|---|
+| **01 Naive RAG** | Embed → vector search → stuff prompt | Attach a knowledge source; Foundry IQ handles embedding, retrieval, and grounding | None — Foundry IQ is a strict superset for this case |
+| **02 Query Rewriting** | LLM rewrites the question into 3 variants; RRF-fuses results | Built-in query rewriting / query planning as part of retrieval | None for typical use; the repo version is transparent and tunable |
+| **03 Hybrid RAG** | BM25 + vector + RRF in one SQL query | Hybrid (keyword + vector) search with semantic reranking when backed by AI Search | None — Foundry IQ is the managed production form of this pattern |
+| **04 Agentic RAG** | Custom ReAct loop with typed tools (`query_rates`, `query_transactions`, `calculate`, …) | Foundry IQ does **agentic retrieval** (LLM-driven query planning + parallel subqueries + merged ranking), but only against knowledge sources | Partial — Foundry IQ cannot call your rates table, transactions API, or a calculator. Structured-data and computation tools remain your responsibility, typically as Agent Service tools around the knowledge base. |
+| **05 AI Search knowledge bases** | Direct `KnowledgeBaseRetrievalClient.retrieve()` call | This is essentially the retrieval API Foundry IQ is built on | None — Pattern 05 is the lower-level primitive |
+
+**Practical takeaway.** For patterns 01–03, Foundry IQ is what you would run in production; the code in this repo teaches what it is doing under the hood so you can reason about failure modes, tune ingestion, and know when a managed knob (chunking strategy, reranker, freshness) is the right lever. For pattern 04, Foundry IQ handles the retrieval half of the agent but not the structured-data / computation half — you still need the tool layer this repo demonstrates. For pattern 05, you are already using the primitive Foundry IQ wraps.
+
+**When to prefer Foundry IQ over hand-rolled patterns 01–03:**
+- You want managed ingestion, incremental refresh, and access control on knowledge sources.
+- You do not need to observe or modify the retrieval pipeline internals.
+- You are already committed to the Foundry Agent Service.
+
+**When to keep hand-rolled retrieval:**
+- You need to run outside Azure, or the store is Postgres/pgvector (as in this repo).
+- You need to observe or override individual stages (chunker, rewriter, fuser, reranker) for debugging or evaluation.
+- Your retrieval mixes sources Foundry IQ does not natively index (e.g., transactional SQL joined with prose).
+
+---
+
 ## Comparison table
 
 | | Naive | Rewriting | Hybrid | Agentic | AI Search |
