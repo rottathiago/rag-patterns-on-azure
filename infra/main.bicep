@@ -1,5 +1,5 @@
 // ============================================================================
-// agentic-retrieval — infrastructure entry point
+// rag-patterns-on-azure — infrastructure entry point
 // Scope: subscription (creates the resource group, then deploys resources).
 // Deploy with:
 //   azd provision
@@ -67,7 +67,7 @@ param deployAiSearch bool = false
 
 var tags = {
   'azd-env-name': environmentName
-  project: 'agentic-retrieval'
+  project: 'rag-patterns-on-azure'
 }
 
 var abbrs = {

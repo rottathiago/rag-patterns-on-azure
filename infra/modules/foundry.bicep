@@ -4,8 +4,8 @@
 // clean @allowed picker without users having to remember version strings.
 param name string
 param projectName string
-param projectDisplayName string = 'agentic-retrieval'
-param projectDescription string = 'RAG patterns on Azure — chat + embedding models for the agentic-retrieval sample.'
+param projectDisplayName string = 'rag-patterns-on-azure'
+param projectDescription string = 'RAG patterns on Azure — chat + embedding models for the rag-patterns-on-azure sample.'
 param location string
 param tags object
 param deployerIpAddress string
