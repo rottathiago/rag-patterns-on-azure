@@ -1,3 +1,24 @@
+<!--
+---
+name: RAG Patterns on Azure (Python)
+description: Four RAG patterns — naive, query rewriting, hybrid, and agentic — over one corpus with the same Azure OpenAI models, so you can see exactly where each one breaks.
+languages:
+- python
+- bicep
+- azdeveloper
+products:
+- azure-openai
+- azure-database-postgresql
+- azure-cognitive-search
+- azure-monitor
+- azure
+page_type: sample
+urlFragment: rag-patterns-on-azure
+---
+-->
+
+<!-- markdownlint-disable MD033 -->
+
 # RAG Patterns on Azure
 
 > Four RAG patterns, one corpus, one set of models. Built so you can *see* where each one breaks.
@@ -18,12 +39,21 @@ The goal is not to convince you that agents are best. It is to give you the judg
 - [Which one should you use?](#which-one-should-you-use)
 - [Reference architecture](#reference-architecture)
 - [Quickstart](#quickstart)
+  - [Prerequisites](#prerequisites)
+  - [Deploy to Azure](#deploy-to-azure)
+  - [Initialize and verify](#initialize-and-verify)
+  - [Run locally against Docker PostgreSQL](#run-locally-against-docker-postgresql)
+  - [Tear down](#tear-down)
 - [End-to-end Azure guide](docs/08-end-to-end-azure-testing.md)
 - [The six teaching questions](#the-six-teaching-questions)
 - [Repository layout](#repository-layout)
 - [Production notes](#production-notes)
 - [Documentation](#documentation)
 - [Further reading](#further-reading)
+- [Contributing](#contributing)
+- [Responsible AI](#responsible-ai)
+- [Trademarks](#trademarks)
+- [License](#license)
 
 ---
 
@@ -250,26 +280,65 @@ Full component and sequence diagrams: **[docs/02-reference-architecture.md](docs
 
 ### Prerequisites
 
-- Python 3.11+ and [uv](https://docs.astral.sh/uv/)
-- Docker (for local PostgreSQL)
-- A Microsoft Foundry resource with a **chat** and an **embedding** deployment
-- Azure CLI, logged in: `az login`
+| Requirement | Why |
+| --- | --- |
+| An **Azure subscription** with permission to create resource groups and role assignments (**Owner** or **RBAC Administrator** + Contributor) | The template creates RBAC assignments |
+| **Azure OpenAI / Foundry quota** in the target region for a chat and an embedding model | `gpt-5.4-mini` and `text-embedding-3-small` by default |
+| [**Azure CLI**](https://learn.microsoft.com/cli/azure/install-azure-cli) and [**Azure Developer CLI (azd)**](https://learn.microsoft.com/azure/developer/azure-developer-cli/install-azd) | Authentication and one-command provisioning |
+| **Python 3.11+** and [**uv**](https://docs.astral.sh/uv/) | Runs the `arag` CLI |
+| **Docker** | Only for the local PostgreSQL path |
+| **psql** (`libpq` / `postgresql-client`) and **curl** | Used by the post-provision hook |
 
-For an automated Azure setup, use [`infra/README.md`](infra/README.md). It deploys the Foundry project, models, PostgreSQL, monitoring, identity, networking rules, and RBAC into one resource group.
+> **Cost note.** A default deployment creates Azure AI Foundry model deployments, an Azure Database for PostgreSQL Flexible Server, Log Analytics, and Application Insights — all billed while running. Azure AI Search (Basic tier) is created only when `DEPLOY_AI_SEARCH=true`. Run `azd down --purge` when you are finished; see [Tear down](#tear-down).
 
-For the complete tested workflow—from authentication and deployment preview through custom questions and teardown—follow **[End-to-End Azure Deployment and Testing](docs/08-end-to-end-azure-testing.md)**.
+### Deploy to Azure
 
-### Running the project after provisioning
+`infra/main.bicep` is a subscription-scoped template that deploys the Foundry account and project, both model deployments, PostgreSQL with `pgvector`, monitoring, a user-assigned managed identity, firewall rules, and RBAC into a single resource group.
 
 ```bash
-git clone <this repo> && cd rag-patterns-on-azure
-uv sync --all-extras
+git clone https://github.com/Azure-Samples/rag-patterns-on-azure.git
+cd rag-patterns-on-azure
 
+az login
+azd auth login
+
+azd env new arag-dev
+azd env set AZURE_LOCATION eastus2
+azd env set DEPLOYER_IP_ADDRESS "$(curl -fsS https://api.ipify.org)"
+azd env set AZURE_PRINCIPAL_NAME \
+  "$(az ad signed-in-user show --query userPrincipalName -o tsv)"
+
+azd provision --preview   # what-if: review before spending anything
+azd provision             # deploy
+```
+
+`azd` writes a `.env` at the repo root with the Foundry endpoint, deployment names, PostgreSQL host, and Application Insights connection string. There are **no API keys** — every service is Entra-only and data-plane access is restricted to `DEPLOYER_IP_ADDRESS`.
+
+Optional settings before provisioning: `POSTGRES_LOCATION` (when PostgreSQL is offer-restricted in the Foundry region), `CHAT_MODEL`, `EMBEDDING_MODEL`, and `DEPLOY_AI_SEARCH=true` for pattern 05. Full table and the ARM-only path: [`infra/README.md`](infra/README.md).
+
+For the complete tested workflow — authentication, preview, provisioning, troubleshooting, per-pattern validation, custom questions, and teardown — follow **[End-to-End Azure Deployment and Testing](docs/08-end-to-end-azure-testing.md)**.
+
+### Initialize and verify
+
+`azd` writes the root `.env` for you, so after provisioning:
+
+```bash
+uv sync --all-extras
+uv run arag init-db   # create the schema (or: make setup for the local path)
+uv run arag ingest    # chunk, embed, and load the corpus — idempotent
+uv run arag doctor    # verifies every connection before you debug anything else
+```
+
+### Run locally against Docker PostgreSQL
+
+Prefer to skip PostgreSQL Flexible Server? Bring your own Foundry endpoint and run the database in Docker. Azure OpenAI is still required — there is no local model fallback.
+
+```bash
 cp .env.example .env
 # edit .env: set AZURE_OPENAI_ENDPOINT and your deployment names
-
-make setup          # starts Postgres, creates the schema, ingests the corpus
-uv run arag doctor  # verifies every connection before you debug anything else
+uv sync --all-extras
+make setup            # starts pgvector Postgres, creates the schema, ingests the corpus
+uv run arag doctor
 ```
 
 ### See the difference
@@ -363,6 +432,17 @@ python patterns/01_naive_rag.py
 python patterns/04_agentic_rag.py "How many overdraft fees did CUST-4471 pay in June?"
 ```
 
+### Tear down
+
+Everything in this sample is billed while it exists. When you are finished:
+
+```bash
+azd down --purge    # deletes the resource group and purges the soft-deleted Foundry account
+make db-reset       # local path only: stops the container and deletes its data
+```
+
+`--purge` matters: Cognitive Services keeps a soft-deleted tombstone for up to 48 hours, which blocks reusing the same account name.
+
 ---
 
 ## The six teaching questions
@@ -406,6 +486,12 @@ uv run arag questions   # see all six with full explanations
 
 ```
 ├── README.md                     ← you are here
+├── CONTRIBUTING.md               CLA, dev workflow, PR checklist
+├── CODE_OF_CONDUCT.md            Microsoft Open Source Code of Conduct
+├── SECURITY.md                   how to report a vulnerability (not via issues)
+├── SUPPORT.md                    how to get help with this sample
+├── LICENSE                       MIT
+│
 ├── docs/
 │   ├── 01-concepts.md            RAG from zero: chunks, embeddings, top-k, grounding
 │   ├── 02-reference-architecture.md   component diagrams, Azure + local
@@ -413,7 +499,13 @@ uv run arag questions   # see all six with full explanations
 │   ├── 04-choosing-a-pattern.md  the decision flow in prose, with tradeoffs
 │   ├── 05-azure-setup.md         provisioning, RBAC, pgvector on Azure
 │   ├── 06-production-checklist.md what to harden before you ship
-│   └── 07-agentic-rag-deep-dive.md ReAct anatomy, failure modes, DIY vs managed
+│   ├── 07-agentic-rag-deep-dive.md ReAct anatomy, failure modes, DIY vs managed
+│   └── 08-end-to-end-azure-testing.md deploy and validate every pattern on Azure
+│
+├── infra/                        azd + Bicep: Foundry, models, PostgreSQL, RBAC
+│   ├── main.bicep                subscription-scoped entry point
+│   ├── modules/                  foundry · postgres · search · monitoring · identity · rbac
+│   └── scripts/                  pre/post-provision hooks (pgvector, Entra roles)
 │
 ├── src/arag/                     the shared library
 │   ├── config.py                 validated settings, actionable errors
@@ -430,6 +522,7 @@ uv run arag questions   # see all six with full explanations
 │   └── data/                     the Northwind Financial corpus
 │
 ├── patterns/                     runnable entry points: python patterns/01_*.py
+├── eval/                         evaluation dataset and harness notes
 ├── notebooks/walkthrough.ipynb   the whole story, end to end
 └── tests/                        pytest — no Azure calls required
 ```
@@ -489,6 +582,50 @@ The `docs/` folder carries the long-form material that would drown this README. 
 
 ---
 
+## Contributing
+
+This project welcomes contributions and suggestions — see [CONTRIBUTING.md](CONTRIBUTING.md) for the
+CLA, the development workflow, and the pull request checklist.
+
+This project has adopted the [Microsoft Open Source Code of Conduct](https://opensource.microsoft.com/codeofconduct/).
+For more information see the [Code of Conduct FAQ](https://opensource.microsoft.com/codeofconduct/faq/)
+or contact [opencode@microsoft.com](mailto:opencode@microsoft.com) with any additional questions.
+
+To report a security vulnerability, follow [SECURITY.md](SECURITY.md) — please do **not** open a
+public GitHub issue. For help using the sample, see [SUPPORT.md](SUPPORT.md).
+
+---
+
+## Responsible AI
+
+This sample calls generative AI models. Azure OpenAI content filters and prompt shields are enabled
+on the deployments created by `infra/`, and the retrieval patterns fence retrieved text as data rather
+than instructions. Even so, model output can be incorrect, incomplete, or ungrounded, and the
+abstention and citation behaviour in this repo is a teaching implementation rather than a guarantee.
+
+Before adapting this sample for production, review the
+[Microsoft Responsible AI Standard](https://www.microsoft.com/ai/responsible-ai), the
+[Transparency Note for Azure OpenAI](https://learn.microsoft.com/legal/cognitive-services/openai/transparency-note),
+and [docs/06-production-checklist.md](docs/06-production-checklist.md). You are responsible for
+evaluating the system against your own use case, users, and regulatory obligations.
+
+---
+
+## Trademarks
+
+This project may contain trademarks or logos for projects, products, or services. Authorized use of
+Microsoft trademarks or logos is subject to and must follow
+[Microsoft's Trademark & Brand Guidelines](https://www.microsoft.com/legal/intellectualproperty/trademarks/usage/general).
+Use of Microsoft trademarks or logos in modified versions of this project must not cause confusion or
+imply Microsoft sponsorship. Any use of third-party trademarks or logos is subject to those
+third-party's policies.
+
+---
+
 ## License
 
-MIT. The Northwind Financial corpus is entirely fictional, so every product, rate, policy and transaction is synthetic and bears no relationship to any real institution.
+Licensed under the [MIT License](LICENSE).
+
+The Northwind Financial corpus is entirely fictional, so every product, rate, policy and transaction
+is synthetic and bears no relationship to any real institution. This sample is provided for
+educational purposes and is not financial advice.

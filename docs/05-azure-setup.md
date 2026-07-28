@@ -33,9 +33,9 @@ cp .env.example .env
 ### Create the resource
 
 ```bash
-RESOURCE_GROUP=rg-agentic-retrieval
+RESOURCE_GROUP=rg-rag-patterns-on-azure
 LOCATION=eastus
-AOAI_NAME=aoai-agentic-retrieval
+AOAI_NAME=aoai-rag-patterns-on-azure
 
 az group create --name $RESOURCE_GROUP --location $LOCATION
 
@@ -82,10 +82,10 @@ az cognitiveservices account show \
   --resource-group $RESOURCE_GROUP \
   --query properties.endpoint \
   -o tsv
-# e.g. https://aoai-agentic-retrieval.openai.azure.com
+# e.g. https://aoai-rag-patterns-on-azure.openai.azure.com
 
 # In .env:
-# AZURE_OPENAI_ENDPOINT=https://aoai-agentic-retrieval.openai.azure.com
+# AZURE_OPENAI_ENDPOINT=https://aoai-rag-patterns-on-azure.openai.azure.com
 # AZURE_OPENAI_CHAT_DEPLOYMENT=gpt-5.4-mini
 # AZURE_OPENAI_EMBEDDING_DEPLOYMENT=text-embedding-3-small
 ```
@@ -164,7 +164,7 @@ Note the different Entra scope (`cognitiveservices.azure.com` rather than `ai.az
 ### Create the server
 
 ```bash
-PG_SERVER=pg-agentic-retrieval
+PG_SERVER=pg-rag-patterns-on-azure
 PG_ADMIN_USER=pgadmin
 
 az postgres flexible-server create \
@@ -297,7 +297,7 @@ pool = ConnectionPool(
 
 ```bash
 PG_TARGET=azure
-PG_HOST=pg-agentic-retrieval.postgres.database.azure.com
+PG_HOST=pg-rag-patterns-on-azure.postgres.database.azure.com
 PG_PORT=5432
 PG_DATABASE=northwind
 PG_USER=me@contoso.com      # or managed identity display name
@@ -327,7 +327,7 @@ docker compose up -d
 ## Application Insights
 
 ```bash
-APPINSIGHTS_NAME=ai-agentic-retrieval
+APPINSIGHTS_NAME=ai-rag-patterns-on-azure
 
 az monitor app-insights component create \
   --app $APPINSIGHTS_NAME \
@@ -361,7 +361,7 @@ With this set, `telemetry.py` calls `configure_azure_monitor(connection_string=.
 ## Azure AI Search (optional — pattern 05 only)
 
 ```bash
-SEARCH_NAME=srch-agentic-retrieval
+SEARCH_NAME=srch-rag-patterns-on-azure
 
 az search service create \
   --name $SEARCH_NAME \

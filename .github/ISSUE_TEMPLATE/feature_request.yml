@@ -1,0 +1,22 @@
+name: Feature or documentation request
+description: Suggest an improvement to the patterns, docs, or infrastructure
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This is a teaching repository. Changes that add complexity need to earn it pedagogically as
+        well as technically — please explain what a reader would learn.
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would you like to see?
+    validations:
+      required: true
+  - type: textarea
+    id: rationale
+    attributes:
+      label: Why does it belong in this sample?
+      description: What does it teach, or which failure mode does it make visible?
+    validations:
+      required: true

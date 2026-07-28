@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://msrc.microsoft.com/create-report
+    about: Report security vulnerabilities to MSRC — never through a public GitHub issue.
+  - name: Azure product support
+    url: https://azure.microsoft.com/support/options/
+    about: For issues with Azure OpenAI, PostgreSQL, or AI Search themselves.
+  - name: Getting help with this sample
+    url: https://github.com/Azure-Samples/rag-patterns-on-azure/blob/main/SUPPORT.md
+    about: How to get help using this repository.

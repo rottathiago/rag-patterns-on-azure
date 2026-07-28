@@ -1,0 +1,47 @@
+name: Bug report
+description: Something in this sample does not work as documented
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to file a report. Please do **not** include endpoints, tokens,
+        subscription IDs, or any other secret. Security vulnerabilities must be reported through
+        [SECURITY.md](https://github.com/Azure-Samples/rag-patterns-on-azure/blob/main/SECURITY.md),
+        not through GitHub issues.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      description: Include the exact command you ran, for example `uv run arag ask Q4 --pattern agentic`.
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Output of `uv run arag doctor`
+      description: Redact endpoints and identifiers.
+      render: shell
+  - type: dropdown
+    id: environment
+    attributes:
+      label: Where are you running the database?
+      options:
+        - Local Docker pgvector
+        - Azure Database for PostgreSQL Flexible Server
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Python version and OS
+      placeholder: "Python 3.12.4, macOS 15.5"
+    validations:
+      required: true

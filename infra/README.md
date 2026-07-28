@@ -1,6 +1,6 @@
 # Infrastructure
 
-One-shot Azure deployment for `agentic-retrieval`. The subscription-scoped entry point creates one resource group named `rg-<environment-name>` and deploys every billable resource into it.
+One-shot Azure deployment for this sample. The subscription-scoped entry point creates one resource group named `rg-<environment-name>` and deploys every billable resource into it.
 
 For the complete deployment, troubleshooting, validation, pattern-testing, and teardown walkthrough, see **[End-to-End Azure Deployment and Testing](../docs/08-end-to-end-azure-testing.md)**.
 
