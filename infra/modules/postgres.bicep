@@ -60,15 +60,20 @@ resource tlsMinVersion 'Microsoft.DBforPostgreSQL/flexibleServers/configurations
   }
 }
 
-resource database 'Microsoft.DBforPostgreSQL/flexibleServers/databases@2025-08-01' = {
+resource deployerFw 'Microsoft.DBforPostgreSQL/flexibleServers/firewallRules@2025-08-01' = {
   parent: server
-  name: databaseName
+  name: 'AllowDeployer'
   properties: {
-    charset: 'UTF8'
-    collation: 'en_US.utf8'
+    startIpAddress: deployerIpAddress
+    endIpAddress: deployerIpAddress
   }
 }
 
+// Serialize child resource operations. The Entra admin creation requires the
+// server to be in an accessible ("Ready") state; running it in parallel with
+// configuration/firewall/database updates causes:
+//   AadAuthOperationCannotBePerformedWhenServerIsNotAccessible
+// Chaining dependsOn ensures ARM finishes each step before starting the next.
 resource entraAdmin 'Microsoft.DBforPostgreSQL/flexibleServers/administrators@2025-08-01' = {
   parent: server
   name: entraAdminObjectId
@@ -77,15 +82,23 @@ resource entraAdmin 'Microsoft.DBforPostgreSQL/flexibleServers/administrators@20
     principalName: entraAdminPrincipalName
     tenantId: subscription().tenantId
   }
+  dependsOn: [
+    extensionsParam
+    tlsMinVersion
+    deployerFw
+  ]
 }
 
-resource deployerFw 'Microsoft.DBforPostgreSQL/flexibleServers/firewallRules@2025-08-01' = {
+resource database 'Microsoft.DBforPostgreSQL/flexibleServers/databases@2025-08-01' = {
   parent: server
-  name: 'AllowDeployer'
+  name: databaseName
   properties: {
-    startIpAddress: deployerIpAddress
-    endIpAddress: deployerIpAddress
+    charset: 'UTF8'
+    collation: 'en_US.utf8'
   }
+  dependsOn: [
+    entraAdmin
+  ]
 }
 
 output serverName string = server.name
