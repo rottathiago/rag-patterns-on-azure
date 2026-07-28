@@ -197,6 +197,8 @@ flowchart TD
     style SQL fill:#7a3b1e,color:#fff
     style AGENT fill:#1e4f7a,color:#fff
     style H fill:#1e4f7a,color:#fff
+    style N fill:#1e4f7a,color:#fff
+    style QR fill:#1e4f7a,color:#fff
     style ROUTE fill:#5a4a1e,color:#fff
 ```
 
