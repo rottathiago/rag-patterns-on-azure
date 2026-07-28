@@ -47,6 +47,9 @@ def run(question: str, *, top_k: int | None = None) -> RunMetrics:
         metrics.abstained = answer.abstained
         metrics.usage = usage
         metrics.retrieved_sources = [r.citation_label for r in results]
+        metrics.retrieved_snippets = [
+            {"id": r.citation_label, "text": r.content} for r in results
+        ]
 
     return metrics
 

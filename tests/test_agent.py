@@ -38,6 +38,12 @@ def _result(chunk_id: int = 1, content: str = "The overdraft fee is $35.") -> Se
     )
 
 
+def test_agent_prompt_distinguishes_scope_from_eligibility() -> None:
+    assert '"within policy scope" and "qualifies" as different' in agent_module.SYSTEM_PROMPT
+    assert "Say that a customer qualifies only when" in agent_module.SYSTEM_PROMPT
+    assert "full eligibility cannot be confirmed" in agent_module.SYSTEM_PROMPT
+
+
 # ═══════════════════════════════════════════════════════════════════════════
 #  The agent loop
 # ═══════════════════════════════════════════════════════════════════════════

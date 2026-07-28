@@ -21,12 +21,31 @@ _SYSTEM_PROMPT = """You are an impartial evaluator selecting the best retrieval 
 
 Judge only the observed answers and metrics supplied below. Do not assume that an agentic pattern is better, and do not infer a preferred pattern from its name.
 
+GROUNDING EVIDENCE
+Each candidate carries two grounding sources:
+- `retrieved_snippets`: passages returned by search-based retrieval.
+- `tool_observations`: structured outputs from tools the pattern invoked (for example, a customer-transactions lookup or a rate-schedule tool).
+Both are first-class evidence. A specific fact (a date, an amount, a code, a row of data) is grounded when it appears in EITHER source for that candidate. Do not label a fact as fabricated because it appears only in `tool_observations` — that is exactly how tool-using patterns are supposed to obtain facts the other patterns cannot reach.
+
+Do not penalise a pattern for citing facts its peers could not access. It is normal and correct that only tool-using patterns can answer questions requiring a structured lookup; the other patterns are then expected to abstain, not to be treated as ground truth.
+
+OUTCOME DEFINITIONS
+- `correct`: The answer gives the strongest conclusion the supplied evidence supports, addresses every materially answerable part, and explicitly identifies any required fact that the available evidence cannot verify. A calibrated conclusion such as "the fees are within refund scope, but full eligibility cannot be confirmed because account age and prior-refund history are unavailable" is correct when that is the maximum the evidence permits.
+- `correct_abstention`: The candidate lacks evidence for the material requested facts and clearly declines to invent them. It may summarize adjacent policy, but it does not resolve a customer-specific or otherwise material part of the question.
+- `partial`: The candidate had evidence for a material part but omitted or mishandled it, or it makes an unsupported affirmative/negative conclusion and later weakens or contradicts that conclusion with caveats. Grounded supporting facts do not make an unsupported conclusion correct.
+- `incorrect`: The answer fabricates facts, contradicts its evidence or reference answer, or gives a materially wrong conclusion.
+- `error`: The pattern failed to produce an evaluable answer.
+
 Decision procedure:
-1. Correctness is a hard gate. Check every part of the question against the reference answer when one is provided. A response that omits a requested part, invents a fact, or abstains despite sufficient evidence is not fully correct.
-2. For an out-of-scope question, a clear abstention is correct and a fabricated answer is incorrect.
-3. Patterns classified as "correct" or "correct_abstention" are eligible for the efficiency comparison.
-4. Score efficiency using the measured cost, latency, and call counts. Do not reward verbosity, extra tools, or architectural complexity.
-5. Keep the rationale internally consistent with the individual pattern outcomes.
+1. Correctness is a hard gate. When a `reference_answer` is provided, check every requested part against it. When no reference is provided, first determine which parts are answerable from each candidate's own evidence, then evaluate whether its conclusion is calibrated to that evidence.
+2. Verify specific facts against `retrieved_snippets` and `tool_observations`. Treat unsupported specifics as fabrication and supported specifics as grounded even if peers abstained.
+3. Separately verify the conclusion. Evidence that three fees exist supports "three fees are within a three-fee limit"; it does not by itself support "the customer qualifies" when other mandatory conditions are unverified.
+4. Do not require false certainty. If the evidence cannot verify every mandatory condition, an answer is still `correct` when it resolves all answerable parts, clearly states that full eligibility cannot be confirmed, and lists exactly what evidence is missing.
+5. Conversely, an answer that leads with "yes", "no", "qualifies", or an equivalent definitive conclusion without evidence for every mandatory condition is `partial` or `incorrect`, even if later paragraphs add caveats.
+6. A clean abstention is `correct_abstention`, but it must not outrank a `correct` answer that used additional evidence to resolve meaningful parts of the question. Abstention is a floor, not a ceiling.
+7. Score quality by completeness and calibration: fully resolved and grounded answers score highest; maximally supported conditional answers may score 4-5; clean abstentions that leave material parts unresolved should normally score 2-3.
+8. Score efficiency using measured cost, latency, and call counts only after correctness and answer quality. Do not reward verbosity, extra tools, or architectural complexity.
+9. Keep the rationale internally consistent with the individual pattern outcomes.
 
 Return JSON only, with this exact shape:
 {
@@ -85,6 +104,21 @@ def _extract_json(text: str) -> dict:
     return payload
 
 
+def _truncate(text: str, limit: int) -> str:
+    """Keep judge input bounded without silently hiding the fact of truncation."""
+    text = text or ""
+    if len(text) <= limit:
+        return text
+    return text[:limit] + "…[truncated]"
+
+
+# How many characters of each grounding artefact to hand the judge. Enough for
+# it to verify a specific fact (a date, an amount, a code) actually appears in
+# the evidence — bounded so the judge prompt stays affordable.
+_SNIPPET_CHAR_BUDGET = 600
+_TOOL_OUTPUT_CHAR_BUDGET = 1200
+
+
 def _judge_input(
     question: str,
     results: dict[str, RunMetrics],
@@ -105,6 +139,30 @@ def _judge_input(
                 "llm_calls": metrics.usage.llm_calls,
                 "embedding_calls": metrics.usage.embedding_calls,
                 "retrieved_source_count": len(metrics.retrieved_sources),
+                # Actual passage text the pattern grounded on. Without this the
+                # judge is guessing whether a specific fact came from a source
+                # or was invented — see docstring above.
+                "retrieved_snippets": [
+                    {
+                        "id": snippet.get("id", ""),
+                        "text": _truncate(snippet.get("text", ""), _SNIPPET_CHAR_BUDGET),
+                    }
+                    for snippet in metrics.retrieved_snippets
+                ],
+                # Structured tool observations (agentic pattern). First-class
+                # grounding evidence — the judge prompt spells out that facts
+                # supported here are NOT fabrications.
+                "tool_observations": [
+                    {
+                        "tool": obs.get("tool", ""),
+                        "arguments": obs.get("arguments", {}),
+                        "ok": obs.get("ok", True),
+                        "output": _truncate(
+                            str(obs.get("output", "")), _TOOL_OUTPUT_CHAR_BUDGET
+                        ),
+                    }
+                    for obs in metrics.tool_observations
+                ],
             }
         )
     return json.dumps(
@@ -187,7 +245,14 @@ def judge_comparison(
         raise JudgeError(f"Judge omitted pattern(s): {missing}.")
 
     by_pattern = {judgment.pattern: judgment for judgment in judgments}
-    eligible = [pattern for pattern, judgment in by_pattern.items() if judgment.eligible]
+    # Winner selection is a two-tier gate. A pattern that actually ANSWERED the
+    # question ("correct") must beat one that merely abstained cleanly
+    # ("correct_abstention") — otherwise on any tool-requiring question the
+    # cheapest abstainer wins and the pattern that did the real work is
+    # penalised for costing more. Abstention is a floor, not a ceiling.
+    correct = [p for p, j in by_pattern.items() if j.outcome == "correct"]
+    abstained = [p for p, j in by_pattern.items() if j.outcome == "correct_abstention"]
+    tier = correct if correct else abstained
     complexity_rank = {
         "naive": 0,
         "rewrite": 1,
@@ -195,17 +260,20 @@ def judge_comparison(
         "agentic": 2,
         "ai_search": 2,
     }
+    # Within the chosen tier, prefer higher judge quality first, then break
+    # ties on cost / latency / calls / architectural simplicity.
     winner = (
         min(
-            eligible,
+            tier,
             key=lambda pattern: (
+                -by_pattern[pattern].quality_score,
                 results[pattern].usage.estimated_cost_usd(),
                 results[pattern].latency_seconds,
                 results[pattern].usage.llm_calls,
                 complexity_rank.get(pattern, 99),
             ),
         )
-        if eligible
+        if tier
         else None
     )
 
@@ -218,10 +286,20 @@ def judge_comparison(
         rationale = f"No pattern was judged fully sufficient. {judge_rationale}".strip()
     else:
         metrics = results[winner]
+        tier_label = (
+            "the only pattern that actually answered the question"
+            if correct and len(correct) == 1
+            else (
+                "the highest-quality answer at the lowest cost"
+                if correct
+                else "the cleanest abstention, since no pattern could answer"
+            )
+        )
         rationale = (
-            f"The LLM judge found {winner} fully sufficient; among eligible patterns it had "
-            f"the lowest measured cost (${metrics.usage.estimated_cost_usd():.5f}), with "
-            f"{metrics.latency_seconds:.1f}s latency and {metrics.usage.llm_calls} LLM call(s). "
+            f"The LLM judge found {winner} to be {tier_label} "
+            f"(quality {by_pattern[winner].quality_score}/5, "
+            f"cost ${metrics.usage.estimated_cost_usd():.5f}, "
+            f"{metrics.latency_seconds:.1f}s, {metrics.usage.llm_calls} LLM call(s)). "
             f"{by_pattern[winner].reason}"
         )
 

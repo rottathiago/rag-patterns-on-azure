@@ -212,6 +212,16 @@ class RunMetrics:
     usage: Usage = field(default_factory=Usage)
     latency_seconds: float = 0.0
     retrieved_sources: list[str] = field(default_factory=list)
+    # Retrieved passage contents, kept alongside the citation labels so the
+    # LLM judge can actually see the evidence a pattern grounded its answer on
+    # instead of only counting sources. Each entry: {"id": str, "text": str}.
+    retrieved_snippets: list[dict[str, str]] = field(default_factory=list)
+    # Structured tool observations for tool-using patterns (agentic, ai_search
+    # when it exposes tool traces). Each entry: {"tool": str, "arguments": dict,
+    # "output": str, "ok": bool}. Judges must treat these as grounding evidence
+    # on par with retrieved_snippets — otherwise tool-sourced facts look like
+    # fabrications to any judge that only inspects vector-retrieved chunks.
+    tool_observations: list[dict[str, Any]] = field(default_factory=list)
     trace_steps: list[str] = field(default_factory=list)
     abstained: bool = False
     error: str | None = None

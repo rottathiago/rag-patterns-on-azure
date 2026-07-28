@@ -328,7 +328,7 @@ Run all teaching questions across the implemented patterns:
 uv run arag compare
 ```
 
-By default, each question adds one LLM-as-judge call. The LLM classifies every actual answer against the reference answer as correct, partial, incorrect, or a correct abstention. The code then deterministically selects the lowest-cost eligible pattern, using latency, LLM calls, and architectural simplicity as tie-breakers. The pre-authored teaching pattern is not supplied to the judge, so it cannot bias the verdict.
+By default, each question adds one LLM-as-judge call. The judge receives the final answer plus the retrieved passages and structured tool observations that grounded it, then classifies the result as correct, partial, incorrect, or a correct abstention. A maximally supported answer that resolves the available evidence and explicitly identifies unverified conditions is correct; an unsupported affirmative conclusion followed by caveats is partial. Winner selection prefers correct answers over correct abstentions, then uses quality, cost, latency, LLM calls, and architectural simplicity as tie-breakers. The pre-authored teaching pattern is not supplied to the judge, so it cannot bias the verdict.
 
 To run only the raw patterns and cost table without judge calls:
 

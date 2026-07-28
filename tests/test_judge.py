@@ -125,3 +125,104 @@ def test_judge_prompt_contains_observed_efficiency_metrics(monkeypatch) -> None:
     assert candidate["latency_seconds"] == 1.25
     assert candidate["estimated_cost_usd"] > 0
     assert captured["payload"]["reference_answer"] == "The fee is $35."
+
+
+def test_correct_answer_beats_cheaper_correct_abstention(monkeypatch) -> None:
+    results = {
+        "hybrid": _metrics(
+            "hybrid",
+            "I cannot determine the customer's eligibility.",
+            cost_tokens=100,
+            latency=1.0,
+        ),
+        "agentic": _metrics(
+            "agentic",
+            "The fees are within scope, but full eligibility cannot be confirmed.",
+            cost_tokens=500,
+            latency=5.0,
+        ),
+    }
+    monkeypatch.setattr(
+        judge,
+        "chat",
+        lambda *args, **kwargs: _response(
+            {
+                "confidence": 0.99,
+                "rationale": "Agentic resolved the answerable customer-specific part.",
+                "patterns": [
+                    {
+                        "pattern": "hybrid",
+                        "outcome": "correct_abstention",
+                        "quality_score": 2,
+                        "efficiency_score": 5,
+                        "reason": "Safe but did not resolve customer-specific facts.",
+                    },
+                    {
+                        "pattern": "agentic",
+                        "outcome": "correct",
+                        "quality_score": 4,
+                        "efficiency_score": 2,
+                        "reason": "Grounded and calibrated to the available evidence.",
+                    },
+                ],
+            }
+        ),
+    )
+
+    verdict = judge.judge_comparison("Does this customer qualify?", results)
+
+    assert verdict.winner == "agentic"
+    assert "only pattern that actually answered" in verdict.rationale
+
+
+def test_judge_receives_retrieval_and_tool_evidence(monkeypatch) -> None:
+    metrics = _metrics(
+        "agentic",
+        "There were three overdraft fees.",
+        cost_tokens=500,
+        latency=5.0,
+    )
+    metrics.retrieved_snippets = [
+        {"id": "policy#1", "text": "A Courtesy Refund may cover up to three fees."}
+    ]
+    metrics.tool_observations = [
+        {
+            "tool": "query_transactions",
+            "arguments": {"customer_id": "CUST-4471"},
+            "output": "Three OVERDRAFT FEE transactions were returned.",
+            "ok": True,
+        }
+    ]
+    captured: dict = {}
+
+    def fake_chat(messages, **kwargs):
+        captured["payload"] = json.loads(messages[1]["content"])
+        return _response(
+            {
+                "confidence": 1,
+                "rationale": "The answer is grounded.",
+                "patterns": [
+                    {
+                        "pattern": "agentic",
+                        "outcome": "correct",
+                        "quality_score": 5,
+                        "efficiency_score": 3,
+                        "reason": "Both policy and transaction facts are visible.",
+                    }
+                ],
+            }
+        )
+
+    monkeypatch.setattr(judge, "chat", fake_chat)
+    judge.judge_comparison("How many fees?", {"agentic": metrics})
+
+    candidate = captured["payload"]["candidates"][0]
+    assert candidate["retrieved_snippets"][0]["id"] == "policy#1"
+    assert candidate["tool_observations"][0]["tool"] == "query_transactions"
+    assert "Three OVERDRAFT FEE" in candidate["tool_observations"][0]["output"]
+
+
+def test_judge_prompt_distinguishes_scope_from_eligibility() -> None:
+    assert "within refund scope" in judge._SYSTEM_PROMPT
+    assert "does not by itself support" in judge._SYSTEM_PROMPT
+    assert "full eligibility cannot be confirmed" in judge._SYSTEM_PROMPT

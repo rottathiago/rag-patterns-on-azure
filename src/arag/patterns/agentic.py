@@ -42,6 +42,22 @@ def run(
         metrics.abstained = result.abstained
         metrics.usage = usage
         metrics.retrieved_sources = [s.citation_label for s in result.sources]
+        metrics.retrieved_snippets = [
+            {"id": s.citation_label, "text": s.content} for s in result.sources
+        ]
+        # Tool observations are the agentic pattern's OTHER grounding source —
+        # a structured lookup that returns rows a vector search never sees.
+        # An LLM judge that only inspects retrieved_snippets will otherwise
+        # score tool-sourced facts as fabrications (see judge._judge_input).
+        metrics.tool_observations = [
+            {
+                "tool": call.name,
+                "arguments": call.arguments,
+                "output": call.output,
+                "ok": call.ok,
+            }
+            for call in result.tool_calls
+        ]
         # The trace is the teaching payload: which tools, in what order, with
         # what arguments, and what came back.
         metrics.trace_steps = result.trace_lines()
