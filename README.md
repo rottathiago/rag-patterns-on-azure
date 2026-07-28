@@ -45,7 +45,6 @@ The goal is not to convince you that agents are best. It is to give you the judg
   - [Run locally against Docker PostgreSQL](#run-locally-against-docker-postgresql)
   - [Tear down](#tear-down)
 - [End-to-end Azure guide](docs/08-end-to-end-azure-testing.md)
-- [The six teaching questions](#the-six-teaching-questions)
 - [Repository layout](#repository-layout)
 - [Production notes](#production-notes)
 - [Documentation](#documentation)
@@ -359,73 +358,111 @@ uv run arag eval
 
 #### Example: one question across all four patterns
 
-Here is what `uv run arag compare` actually prints for **Q2** — the vocabulary-gap question. Same question, four pipelines, side by side, with an LLM judge at the end.
+Here is what `uv run arag compare` actually prints for **Q3** — the exact-identifier question. Same question, four pipelines, side by side, with an LLM judge at the end.
 
 ```
-──────── Q2 — Someone made a $500 charge on my debit card at a gas station in another state — I've never
-         been there. What do I need to do and by when? ────────
-Vocabulary gap that survives strong embeddings. The user says "someone made a charge I didn't authorize";
-the policy speaks in regulatory citations — "Regulation E", "unauthorized electronic funds transfer",
-"error resolution rights", "cardholder liability". The relevant paragraph does not share significant
-vocabulary with the question, so cosine similarity ranks it below the more generic "how to initiate a
-dispute" passage. A single rewrite into "unauthorized debit card transaction Regulation E dispute
-deadline liability limits" lands directly on the correct passage.
+─────────────────────── Q3 — I just got my statement and there's a $35 charge labeled 'NSF-RTN'. What is that and can I get it removed? ───────────────────────
+An exact identifier that lives only inside a dense reference table with no surrounding narrative — the archetype of a scenario where vector search genuinely
+underperforms. 'NSF-RTN' is a statement code; embeddings have no concept of it and its neighbors in vector space are semantically unrelated. Meanwhile a
+keyword index finds it in one hop. This is the corpus shape — SKU lists, fee-code registries, error-code tables — where hybrid search decisively earns its
+keep.
 
 ▶ 01 Naive RAG — one vector search, fixed pipeline
-╭─ answer ────────────────────────────────────────────────────────────────────────────────────────────╮
-│ You should report the disputed debit card transaction to Northwind Financial as soon as possible    │
-│ using Online Banking/Mobile App, by telephone, or by written notice. [S4] For debit card            │
-│ Regulation E disputes, you have the right to assert an unauthorized transaction by notifying        │
-│ Northwind Financial within 60 days of the statement on which the error first appeared. [S1]         │
-│ …                                                                                                   │
-╰─────────────────────────────────────────────────────────────────────────────────────────────────────╯
-1 LLM call | in 1,325 / out 234 tokens | ~$0.00090 | 1.55s
+
+❓ I just got my statement and there's a $35 charge labeled 'NSF-RTN'. What is that and can I get it removed?
+
+╭────────────────────────────────────────────────────────────────────────── answer ───────────────────────────────────────────────────────────────────────────╮
+│ NSF-RTN is the **Non-sufficient funds returned-item fee** of **$35.00**. [S1] Northwind says an NSF fee of **$35.00 per item** is assessed when it returns  │
+│ an item unpaid because the collected balance is insufficient, and the same fee applies on re-presentments up to the daily maximum of **three (3) items**.   │
+│ [S2] A returned item does not generate an overdraft fee, and only one fee type is assessed per item. [S3]                                                   │
+│                                                                                                                                                             │
+│ Removal or waiver of an itemised fee is **not automatic**; you need to refer to the applicable dispute and courtesy-refund provisions. [S4]                 │
+╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+1 LLM call(s), 0 embedding call(s) | in 1,226 / out 146 / embed 0 tokens | ~$0.00072 | 48.99s | sources: fee-schedule#38, fee-schedule#30, overdraft-policy#81,
+fee-schedule#40, fee-schedule#32
 
 ▶ 02 Query Rewriting — LLM expands the query, then searches
-╭─ answer ────────────────────────────────────────────────────────────────────────────────────────────╮
-│ If this is an unauthorized debit card transaction, notify Northwind Financial as soon as possible   │
-│ and no later than 60 days of the statement date to keep your liability at $0; within two business   │
-│ days of discovering the loss, liability is limited to $50; between two and 60 days, up to $500.[S1] │
-│ …                                                                                                   │
-╰─────────────────────────────────────────────────────────────────────────────────────────────────────╯
-2 LLM calls, 3 embedding calls | in 1,556 / out 272 tokens | ~$0.00106 | 3.83s
+
+❓ I just got my statement and there's a $35 charge labeled 'NSF-RTN'. What is that and can I get it removed?
+
+╭────────────────────────────────────────────────────────────────────────── answer ───────────────────────────────────────────────────────────────────────────╮
+│ NSF-RTN is the “Non-sufficient funds returned-item fee,” and its amount is $35.00 [S5]. Northwind Financial assesses an NSF fee of $35.00 per item when it  │
+│ returns an item unpaid because the collected balance is insufficient, and a returned item does not generate an overdraft fee [S4][S1]. Removal or waiver of │
+│ an itemised fee is not automatic; you must refer to the applicable dispute and courtesy-refund provisions, and for overdraft-related items the Northwind    │
+│ Financial Overdraft Policy applies [S2].                                                                                                                    │
+╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+2 LLM call(s), 3 embedding call(s) | in 1,340 / out 158 / embed 27 tokens | ~$0.00079 | 11.79s | sources: overdraft-policy#81, fee-schedule#40,
+overdraft-policy#79, fee-schedule#30, fee-schedule#38
 
 ▶ 03 Hybrid RAG — vector + keyword fused with RRF
-╭─ answer ────────────────────────────────────────────────────────────────────────────────────────────╮
-│ Report the unauthorized debit card transaction within 60 days of the statement date to qualify for  │
-│ Regulation E error-resolution rights; within two business days, liability is $50; between two and   │
-│ 60 days, up to $500. [S1] Initiate the dispute in the mobile app, by phone, or by signed written    │
-│ notice to Northwind Financial — Card Dispute Center, P.O. Box 4400, Hartford, CT 06140. [S4] …      │
-╰─────────────────────────────────────────────────────────────────────────────────────────────────────╯
-1 LLM call | in 1,325 / out 257 tokens | ~$0.00094 | 1.91s
+
+❓ I just got my statement and there's a $35 charge labeled 'NSF-RTN'. What is that and can I get it removed?
+
+╭────────────────────────────────────────────────────────────────────────── answer ───────────────────────────────────────────────────────────────────────────╮
+│ NSF-RTN is the “Non-sufficient funds returned-item fee,” and it is $35.00 [S1]. Northwind Financial assesses an NSF fee of $35.00 per item when it returns  │
+│ an item unpaid because the collected balance is insufficient, with a maximum of three (3) items per day [S2]. Removal or waiver of an itemised fee is not   │
+│ automatic; you need to refer to the referenced section, or for overdraft-related items, the Overdraft Policy, for the applicable dispute and                │
+│ courtesy-refund provisions [S4].                                                                                                                            │
+╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+1 LLM call(s), 0 embedding call(s) | in 1,226 / out 119 / embed 0 tokens | ~$0.00068 | 3.43s | sources: fee-schedule#38, fee-schedule#30, overdraft-policy#81,
+fee-schedule#40, fee-schedule#32
 
 ▶ 04 Agentic RAG — ReAct loop, the model picks its own tools
-╭─ answer ────────────────────────────────────────────────────────────────────────────────────────────╮
-│ Do these two things right away:                                                                     │
-│   1. Report the transaction as unauthorized immediately — call the Fraud Hotline on the back of     │
-│      your card to trigger an immediate card block and fraud investigation.                          │
-│   2. Act within the timing rules to protect your liability: $0 within 60 days of the statement,     │
-│      $50 within two business days, up to $500 between two and 60 days.                              │
-│ Northwind Financial will respond in writing within 10 business days; provisional credit possible    │
-│ within 10 business days and up to 45 calendar days to complete the investigation. …                 │
-╰─────────────────────────────────────────────────────────────────────────────────────────────────────╯
-2 LLM calls | in 5,933 / out 431 tokens | ~$0.00306 | 5.18s
 
-                        Q2 LLM judge verdict — winner: naive
-┏━━━━━━━━━┳━━━━━━━━━┳━━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━┳━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
-┃ Pattern ┃ Outcome ┃ Quality ┃ Efficiency ┃ Time ┃    Cost  ┃ Reason                                 ┃
-┡━━━━━━━━━╇━━━━━━━━━╇━━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
-│ naive   │ correct │   4/5   │    4/5     │ 1.6s │ $0.00090 │ Covers reporting, deadlines,           │
-│         │         │         │            │      │          │ liability, timeline; a bit verbose.    │
-│ rewrite │ correct │   5/5   │    4/5     │ 3.8s │ $0.00106 │ Fully accurate; more calls + latency.  │
-│ hybrid  │ correct │   5/5   │    5/5     │ 1.9s │ $0.00094 │ Complete + best efficiency: 1 call.    │
-│ agentic │ correct │   4/5   │    2/5     │ 5.2s │ $0.00306 │ Correct but higher latency and cost.   │
-└─────────┴─────────┴─────────┴────────────┴──────┴──────────┴────────────────────────────────────────┘
-Verdict: naive was fully sufficient here and had the lowest measured cost — the judge rewards the
-cheapest correct answer, not the most sophisticated pipeline. (confidence 98%)
+❓ I just got my statement and there's a $35 charge labeled 'NSF-RTN'. What is that and can I get it removed?
+
+╭────────────────────────────────────────────────────────────────────────── answer ───────────────────────────────────────────────────────────────────────────╮
+│ “NSF-RTN” means a returned-item Non-Sufficient Funds fee. Northwind Financial’s fee schedule says it is **$35.00 per item** when the bank returns an item   │
+│ unpaid because the collected balance is insufficient.                                                                                                       │
+│                                                                                                                                                             │
+│ On removal:                                                                                                                                                 │
+│ - A fee waiver is **not automatic**.                                                                                                                        │
+│ - For returned-item NSF/overdraft-related fees, the relevant refund path is the **Courtesy Refund** policy.                                                 │
+│ - A Courtesy Refund request can be made, but full eligibility can’t be confirmed from the statement alone.                                                  │
+│                                                                                                                                                             │
+│ What must be true for a Courtesy Refund:                                                                                                                    │
+│ 1. The checking account has been open and active for at least **six (6) months**.                                                                           │
+│ 2. The account is **not** subject to a hold, fraud investigation, legal process, or pending closure.                                                        │
+│ 3. You have not received more than **one (1) prior Courtesy Refund** in the preceding rolling **12-month** period.                                          │
+│                                                                                                                                                             │
+│ Scope:                                                                                                                                                      │
+│ - One Courtesy Refund may cover up to **three (3) overdraft fees** in the rolling 12-month period.                                                          │
+│                                                                                                                                                             │
+│ How to request it:                                                                                                                                          │
+│ - Contact Customer Service by telephone, visit any branch, or send an authenticated secure message in online banking.                                       │
+│                                                                                                                                                             │
+│ If you want, I can also help you figure out whether this specific charge is an NSF fee or an overdraft fee based on the wording on the statement.           │
+╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+3 LLM call(s), 0 embedding call(s) | in 7,394 / out 379 / embed 0 tokens | ~$0.00356 | 27.27s | sources: fee-schedule#30, overdraft-policy#81, fee-schedule#40,
+overdraft-policy#82, overdraft-policy#83
+
+                                                            Q3 LLM judge verdict — winner: agentic
+┏━━━━━━━━━┳━━━━━━━━━━━━━━━┳━━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━┳━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ Pattern ┃ Judge outcome ┃ Quality ┃ Efficiency ┃  Time ┃     Cost ┃ Reason                                                                                  ┃
+┡━━━━━━━━━╇━━━━━━━━━━━━━━━╇━━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
+│ naive   │ partial       │     3/5 │        4/5 │ 49.0s │ $0.00072 │ Correctly defines NSF-RTN as a $35 NSF returned-item fee and notes waiver is not        │
+│         │               │         │            │       │          │ automatic, but it does not give the specific refund path or eligibility constraints. It │
+│         │               │         │            │       │          │ also adds re-presentment/daily-limit details that are grounded but not directly needed  │
+│         │               │         │            │       │          │ for the question.                                                                       │
+│ rewrite │ partial       │     3/5 │        5/5 │ 11.8s │ $0.00079 │ Grounded on the fee definition and non-automatic waiver, but it is less complete than   │
+│         │               │         │            │       │          │ the best answer because it stops at generic dispute/courtesy-refund references and does │
+│         │               │         │            │       │          │ not explain the customer-specific removal conditions or that eligibility cannot be      │
+│         │               │         │            │       │          │ confirmed from the statement alone.                                                     │
+│ hybrid  │ partial       │     3/5 │        5/5 │  3.4s │ $0.00068 │ Accurately identifies the fee and says removal is not automatic, but it omits the more  │
+│         │               │         │            │       │          │ specific courtesy-refund eligibility details that are available in the evidence and     │
+│         │               │         │            │       │          │ would better answer whether it can be removed.                                          │
+│ agentic │ correct       │     5/5 │        3/5 │ 27.3s │ $0.00356 │ Fully grounded: it identifies NSF-RTN as a $35 NSF returned-item fee, states waiver is  │
+│         │               │         │            │       │          │ not automatic, points to the Courtesy Refund process, and correctly flags the missing   │
+│         │               │         │            │       │          │ facts needed to confirm eligibility. It is the most complete and calibrated answer to   │
+│         │               │         │            │       │          │ the question.                                                                           │
+└─────────┴───────────────┴─────────┴────────────┴───────┴──────────┴─────────────────────────────────────────────────────────────────────────────────────────┘
+Verdict: The LLM judge found agentic to be the only pattern that actually answered the question (quality 5/5, cost $0.00356, 27.3s, 3 LLM call(s)). Fully
+grounded: it identifies NSF-RTN as a $35 NSF returned-item fee, states waiver is not automatic, points to the Courtesy Refund process, and correctly flags the
+missing facts needed to confirm eligibility. It is the most complete and calibrated answer to the question. (confidence 94%; judge overhead: 1 LLM call(s), 0
+embedding call(s) | in 5,574 / out 405 / embed 0 tokens | ~$0.00288)
 ```
 
-**How to read this.** Each pattern gets the same question and prints its answer, the sources it cited, and the token / latency / cost it took to produce them. The judge then scores every answer for quality and efficiency and picks a winner. On this particular Q2 run every pattern lands a correct answer and naive is judged the cheapest — a useful reminder that a sophisticated pipeline is not automatically a better one. The four patterns start to actually diverge on **correctness** (not just cost) on Q3–Q6, where retrieval, joining, and out-of-corpus reasoning each break a different pattern.
+**How to read this.** Each pattern gets the same question and prints its answer, the sources it cited, and the token / latency / cost it took to produce them. The judge then scores every answer for quality and efficiency and picks a winner. On this Q3 run, every pipeline identifies the exact fee code, but only the agentic pattern follows the removal question through to the Courtesy Refund conditions and clearly distinguishes policy scope from confirmed eligibility.
 
 ### Or run a pattern directly
 
@@ -444,43 +481,6 @@ make db-reset       # local path only: stops the container and deletes its data
 ```
 
 `--purge` matters: Cognitive Services keeps a soft-deleted tombstone for up to 48 hours, which blocks reusing the same account name.
-
----
-
-## The six teaching questions
-
-The corpus is **Northwind Financial**, a fictional US bank: eight policy documents plus four relational tables. Every number in the prose matches the tables exactly. It is synthetic, and it is engineered.
-
-The table below shows the *actual judge outcomes from one `arag compare` run* — it is illustrative, not deterministic. Model behaviour drifts between runs; a stronger model will occasionally rescue naive on questions it "should" fail, and a weaker one will occasionally trip on questions everything "should" pass. The point is the **shape of each column**, not any individual cell.
-
-**Legend:** ✅ correct (or correctly abstains) · 🟡 partially correct — right on the surface, misses a key fact · ❌ incorrect, or incorrectly abstains on an answerable question · ⚠️ confidently fabricates an answer (worse than failing).
-
-| | Question | Naive | Rewrite | Hybrid | Agentic | Judge winner | The lesson |
-| --- | --- | :---: | :---: | :---: | :---: | :---: | --- |
-| **Q1** | What is the overdraft fee? | ✅ | ✅ | ✅ | ✅ | **hybrid** ($0.00048) | **Don't over-engineer.** One fact, one passage. All four are correct; the sophisticated ones just cost more to arrive at the same answer. |
-| **Q2** | Someone made a $500 charge on my debit card I didn't authorize — what do I do and by when? | ✅ | ✅ | ✅ | ✅ | **naive** ($0.00090) | **The vocabulary gap is real, but not always fatal.** On this run every pattern recovered the *Regulation E* passage, so what the rewrite/hybrid/agentic patterns buy you here is not correctness, it is **robustness across paraphrases** you don't get to see in advance. |
-| **Q3** | There's a $35 charge labeled `NSF-RTN` on my statement — what is that? | 🟡 | ✅ | 🟡 | 🟡 | **rewrite** ($0.00079) | **Exact identifiers in a dense reference table.** Naive and hybrid define the code but miss the removal/waiver guidance; agentic adds unsupported claims. Rewriting into "NSF returned item fee waiver" is what surfaces the full passage. |
-| **Q4** | Should I lock $25k in a 5-year CD or do 12 months? Ballpark the earnings. | ❌ | ❌ | ❌ | 🟡 | **none** | **Multi-hop + SQL + math.** The three retrieval-only patterns *incorrectly abstain* — the current APYs sit in the rates table, and no amount of embedding cleverness will find them there. Agentic queries the table and gets the comparison right, but botches the 5-year interest arithmetic. |
-| **Q5** | Pull up CUST-4471 — three overdrafts last month, how many, how much, and are they in scope for a courtesy refund? | ❌ | ❌ | ❌ | ✅ | **agentic** ($0.00247) | **Prose ⋈ rows + arithmetic.** Policy in a document, facts in a table. Retrieval-only patterns abstain or guess; only the agent can join both sides and compute "$105 total across three fees". The shape of most real enterprise questions. |
-| **Q6** | Do you offer a Roth IRA or any retirement accounts? | ✅ | ✅ | ✅ | ✅ | **naive** ($0.00057) | **Plausible-adjacent out-of-corpus — this time everyone got lucky.** All four correctly abstained. Historically this question is where retrieval-only patterns *fabricate* a confident answer by stitching together adjacent checking/savings/CD text; expect ⚠️ on weaker models or looser prompts. |
-
-Reading the table by column, not by row:
-
-- **Naive:** wins when the answer is a single passage (Q1, Q2, Q6). Silently fails when the answer needs a table or a join (Q4, Q5). Cheapest when it works, most dangerous when it doesn't.
-- **Rewrite:** the cheapest robust upgrade — it fixes vocabulary gaps (Q3) without a lot of extra machinery. Still can't reach the rates or transactions tables (Q4, Q5).
-- **Hybrid:** best when the corpus is full of exact codes, IDs, or identifiers a pure vector search would miss. Same ceiling as naive/rewrite on structured-data questions.
-- **Agentic:** the only pattern that can join prose and tables and do arithmetic (Q5), so it is the only one that solves the shape most enterprise questions actually have. Pays for it in latency and cost on questions where it wasn't needed (Q1, Q2, Q6) — and, as Q4 shows, still gets the *math* wrong sometimes.
-
-The takeaway isn't "naive RAG is bad" or "agentic RAG is best". It's that as you move down the table the failure mode shifts from *retrieval* (Q2, Q3) to *reasoning and joining* (Q4, Q5) to *knowing what you don't know* (Q6), and each pattern is really the answer to a specific one of those failure modes.
-
-Two deliberate wrinkles worth noticing when you run it:
-
-- **Q4 has an inverted yield curve.** The 12-month CD pays 4.60% and the 60-month pays 4.15%, so the intuitive answer ("longer term pays more") is wrong. A model reasoning from training data instead of the tables gets it backwards — which is exactly the behaviour we want to catch.
-- **The rates table is a time series** with four effective dates. Any query that forgets to filter to the current date can quote a rate from 2025 and look entirely plausible doing it.
-
-```bash
-uv run arag questions   # see all six with full explanations
-```
 
 ---
 
